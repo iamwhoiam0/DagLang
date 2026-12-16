@@ -24,4 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "DagLang"
 include(":app")
- 
+include(":core:model")
+include(":core:domain")
+include(":core:designsystem")
