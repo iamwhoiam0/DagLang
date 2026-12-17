@@ -15,6 +15,7 @@ kotlin {
 dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:model"))
+    implementation(libs.javax.inject)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
