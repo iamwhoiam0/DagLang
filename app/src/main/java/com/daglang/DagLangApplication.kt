@@ -1,4 +1,3 @@
-
 package com.daglang
 
 import android.app.Application
