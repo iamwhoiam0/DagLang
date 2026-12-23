@@ -11,15 +11,15 @@ import javax.inject.Inject
  *
  * @param learningItemDao DAO для получения учебных элементов.
  */
-class RoomLearningItemDataSource @Inject constructor(
-    private val learningItemDao: LearningItemDao
-) : LearningItemDataSource {
+class RoomLearningItemDataSource
+    @Inject
+    constructor(
+        private val learningItemDao: LearningItemDao,
+    ) : LearningItemDataSource {
+        override suspend fun getLearningItemById(itemId: Long): LearningItem? = learningItemDao.getLearningItemById(itemId)?.toDomain()
 
-    override suspend fun getLearningItemById(itemId: Long): LearningItem? {
-        return learningItemDao.getLearningItemById(itemId)?.toDomain()
+        override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> =
+            learningItemDao.getLearningItemsByLessonId(lessonId).map {
+                it.toDomain()
+            }
     }
-
-    override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> {
-        return learningItemDao.getLearningItemsByLessonId(lessonId).map { it.toDomain() }
-    }
-}

@@ -38,6 +38,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:data:android"))
+    implementation(project(":core:model"))
+    implementation(project(":core:domain"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -51,4 +54,5 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     ksp(libs.kotlin.metadata.jvm)
+    implementation(libs.androidx.hilt.navigation.compose)
 }

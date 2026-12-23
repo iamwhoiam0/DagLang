@@ -5,5 +5,5 @@ data class LearningUnit(
     val courseId: Long,
     val name: String,
     val description: String,
-    val displayOrder: Int
+    val displayOrder: Int,
 )

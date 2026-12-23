@@ -12,10 +12,10 @@ import androidx.room.PrimaryKey
             entity = LearningItemEntity::class,
             parentColumns = ["id"],
             childColumns = ["learningItemId"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index("learningItemId")]
+    indices = [Index("learningItemId")],
 )
 data class AudioVariantEntity(
     @PrimaryKey(autoGenerate = true)
@@ -24,5 +24,5 @@ data class AudioVariantEntity(
     val speakerId: String,
     val speed: String,
     val dialectCode: String?,
-    val filePath: String
+    val filePath: String,
 )

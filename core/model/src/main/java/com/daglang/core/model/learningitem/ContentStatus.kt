@@ -5,5 +5,5 @@ enum class ContentStatus {
     LINGUIST_REVIEW,
     NATIVE_SPEAKER_REVIEW,
     APPROVED,
-    PUBLISHED
+    PUBLISHED,
 }

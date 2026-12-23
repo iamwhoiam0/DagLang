@@ -12,15 +12,15 @@ import androidx.room.PrimaryKey
             entity = LearningItemEntity::class,
             parentColumns = ["id"],
             childColumns = ["learningItemId"],
-            onDelete = ForeignKey.CASCADE
-        )
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index("learningItemId")]
+    indices = [Index("learningItemId")],
 )
 data class ExampleEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val learningItemId: Long,
     val sourceText: String,
-    val translation: String
+    val translation: String,
 )

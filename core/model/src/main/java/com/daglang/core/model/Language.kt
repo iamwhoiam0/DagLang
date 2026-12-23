@@ -4,6 +4,5 @@ data class Language(
     val id: Long,
     val name: String,
     val code: String,
-    val writingInfo: String
+    val writingInfo: String,
 )
-

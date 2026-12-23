@@ -4,5 +4,5 @@ enum class ItemType {
     WORD,
     PHRASE,
     SENTENCE,
-    GRAMMAR_TOPIC
+    GRAMMAR_TOPIC,
 }

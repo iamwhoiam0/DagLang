@@ -11,12 +11,11 @@ import com.daglang.core.data.android.entity.LearningItemEntity
     entities = [
         LearningItemEntity::class,
         ExampleEntity::class,
-        AudioVariantEntity::class
+        AudioVariantEntity::class,
     ],
     version = 1,
-    exportSchema = true
+    exportSchema = true,
 )
 abstract class DagLangDatabase : RoomDatabase() {
-
     abstract fun learningItemDao(): LearningItemDao
 }

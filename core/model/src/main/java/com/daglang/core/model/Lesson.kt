@@ -5,5 +5,5 @@ data class Lesson(
     val unitId: Long,
     val name: String,
     val displayOrder: Int,
-    val estimatedDurationMinutes: Int
+    val estimatedDurationMinutes: Int,
 )

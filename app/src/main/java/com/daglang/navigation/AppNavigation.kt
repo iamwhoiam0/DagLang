@@ -1,14 +1,16 @@
+
 package com.daglang.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.daglang.ui.screens.AboutScreen
-import com.daglang.ui.screens.HomeScreen
+import com.daglang.ui.screens.HomeRoute
 
 private data object Home
+
 private data object About
 
 @Composable
@@ -27,10 +29,10 @@ fun AppNavigation() {
         entryProvider = { key ->
             when (key) {
                 Home -> NavEntry(key) {
-                    HomeScreen(
+                    HomeRoute(
                         onAboutClick = {
                             backStack.add(About)
-                        }
+                        },
                     )
                 }
 
@@ -40,12 +42,12 @@ fun AppNavigation() {
                             if (backStack.size > 1) {
                                 backStack.removeLastOrNull()
                             }
-                        }
+                        },
                     )
                 }
 
                 else -> error("Unknown navigation key: $key")
             }
-        }
+        },
     )
 }

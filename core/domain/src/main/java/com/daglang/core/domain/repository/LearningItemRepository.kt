@@ -7,7 +7,6 @@ import com.daglang.core.model.learningitem.LearningItem
  * доступных в процессе обучения.
  */
 interface LearningItemRepository {
-
     /**
      * Получает опубликованный учебный элемент по его уникальному идентификатору.
      *

@@ -24,38 +24,36 @@ fun LearningItemWithRelations.toDomain(): LearningItem {
         type = ItemType.valueOf(entity.type),
         sourceText = entity.sourceText,
         translation = entity.translation,
-
-        examples = examples.map { example ->
-            Example(
-                sourceText = example.sourceText,
-                translation = example.translation
-            )
-        },
-
-        grammarInfo = entity.grammarExplanation?.let { explanation ->
-            GrammarInfo(
-                explanation = explanation,
-                notes = entity.grammarNotes
-            )
-        },
-
-        audioVariants = audioVariants.map { audio ->
-            AudioVariant(
-                id = audio.id,
-                speakerId = audio.speakerId,
-                speed = AudioSpeed.valueOf(audio.speed),
-                dialectCode = audio.dialectCode,
-                filePath = audio.filePath
-            )
-        },
-
-        contentSource = ContentSource(
-            name = entity.contentSourceName,
-            reference = entity.contentSourceReference
-        ),
-
+        examples =
+            examples.map { example ->
+                Example(
+                    sourceText = example.sourceText,
+                    translation = example.translation,
+                )
+            },
+        grammarInfo =
+            entity.grammarExplanation?.let { explanation ->
+                GrammarInfo(
+                    explanation = explanation,
+                    notes = entity.grammarNotes,
+                )
+            },
+        audioVariants =
+            audioVariants.map { audio ->
+                AudioVariant(
+                    id = audio.id,
+                    speakerId = audio.speakerId,
+                    speed = AudioSpeed.valueOf(audio.speed),
+                    dialectCode = audio.dialectCode,
+                    filePath = audio.filePath,
+                )
+            },
+        contentSource =
+            ContentSource(
+                name = entity.contentSourceName,
+                reference = entity.contentSourceReference,
+            ),
         status = ContentStatus.valueOf(entity.status),
-
-        reviewRecords = emptyList()
+        reviewRecords = emptyList(),
     )
 }

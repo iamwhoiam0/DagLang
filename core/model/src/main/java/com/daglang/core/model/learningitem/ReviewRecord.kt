@@ -4,12 +4,12 @@ import kotlin.time.Instant
 
 enum class ReviewerRole {
     LINGUIST,
-    NATIVE_SPEAKER
+    NATIVE_SPEAKER,
 }
 
 enum class ReviewDecision {
     ACCEPTED,
-    CHANGES_REQUESTED
+    CHANGES_REQUESTED,
 }
 
 data class ReviewRecord(
@@ -17,5 +17,5 @@ data class ReviewRecord(
     val role: ReviewerRole,
     val decision: ReviewDecision,
     val reviewedAt: Instant,
-    val comment: String?
+    val comment: String?,
 )

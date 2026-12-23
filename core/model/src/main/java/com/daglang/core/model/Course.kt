@@ -5,5 +5,5 @@ data class Course(
     val languageId: Long,
     val name: String,
     val description: String,
-    val displayOrder: Int
+    val displayOrder: Int,
 )

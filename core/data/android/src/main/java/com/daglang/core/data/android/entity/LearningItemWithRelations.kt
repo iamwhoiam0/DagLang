@@ -6,16 +6,14 @@ import androidx.room.Relation
 data class LearningItemWithRelations(
     @Embedded
     val learningItem: LearningItemEntity,
-
     @Relation(
         parentColumn = "id",
-        entityColumn = "learningItemId"
+        entityColumn = "learningItemId",
     )
     val examples: List<ExampleEntity>,
-
     @Relation(
         parentColumn = "id",
-        entityColumn = "learningItemId"
+        entityColumn = "learningItemId",
     )
-    val audioVariants: List<AudioVariantEntity>
+    val audioVariants: List<AudioVariantEntity>,
 )

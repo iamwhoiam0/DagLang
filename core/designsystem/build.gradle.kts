@@ -5,7 +5,9 @@ plugins {
 
 android {
     namespace = "com.daglang.core.designsystem"
-    compileSdk = 35
+    compileSdk {
+        version = release(37)
+    }
 
     defaultConfig {
         minSdk = 26

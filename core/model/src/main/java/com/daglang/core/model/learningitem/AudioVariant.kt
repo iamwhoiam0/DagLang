@@ -2,7 +2,7 @@ package com.daglang.core.model.learningitem
 
 enum class AudioSpeed {
     SLOW,
-    NORMAL
+    NORMAL,
 }
 
 data class AudioVariant(
@@ -10,5 +10,5 @@ data class AudioVariant(
     val speakerId: String,
     val speed: AudioSpeed,
     val dialectCode: String?,
-    val filePath: String
+    val filePath: String,
 )

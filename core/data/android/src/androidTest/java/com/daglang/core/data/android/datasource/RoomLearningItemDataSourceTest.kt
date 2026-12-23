@@ -21,22 +21,23 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RoomLearningItemDataSourceTest {
-
     private lateinit var database: DagLangDatabase
     private lateinit var dataSource: RoomLearningItemDataSource
 
     @Before
     fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(
-            InstrumentationRegistry.getInstrumentation().targetContext,
-            DagLangDatabase::class.java
-        )
-            .allowMainThreadQueries()
-            .build()
+        database =
+            Room
+                .inMemoryDatabaseBuilder(
+                    InstrumentationRegistry.getInstrumentation().targetContext,
+                    DagLangDatabase::class.java,
+                ).allowMainThreadQueries()
+                .build()
 
-        dataSource = RoomLearningItemDataSource(
-            database.learningItemDao()
-        )
+        dataSource =
+            RoomLearningItemDataSource(
+                database.learningItemDao(),
+            )
     }
 
     @After
@@ -45,99 +46,105 @@ class RoomLearningItemDataSourceTest {
     }
 
     @Test
-    fun getLearningItemById_returnsLearningItemWithRelations() = runBlocking {
-        // Arrange
-        val learningItem = createLearningItemEntity(
-            id = 1L,
-            lessonId = 10L
-        )
-
-        val examples = listOf(
-            createExampleEntity(
-                learningItemId = 1L,
-                sourceText = "Good morning",
-                translation = "Доброе утро"
-            ),
-            createExampleEntity(
-                learningItemId = 1L,
-                sourceText = "Good evening",
-                translation = "Добрый вечер"
-            )
-        )
-
-        val audioVariants = listOf(
-            createAudioVariantEntity(
-                learningItemId = 1L,
-                id = 101L,
-                speed = "NORMAL"
-            ),
-            createAudioVariantEntity(
-                learningItemId = 1L,
-                id = 102L,
-                speed = "SLOW"
-            )
-        )
-
-        val dao = database.learningItemDao()
-
-        dao.insertLearningItems(listOf(learningItem))
-        dao.insertExamples(examples)
-        dao.insertAudioVariants(audioVariants)
-
-        // Act
-        val result = dataSource.getLearningItemById(1L)
-
-        // Assert
-        assertEquals(1L, result?.id)
-        assertEquals(10L, result?.lessonId)
-
-        assertEquals(
-            listOf(
-                Example("Good morning", "Доброе утро"),
-                Example("Good evening", "Добрый вечер")
-            ),
-            result?.examples
-        )
-
-        assertEquals(
-            listOf(
-                AudioVariant(
-                    id = 101L,
-                    speakerId = "speaker_1",
-                    speed = AudioSpeed.NORMAL,
-                    dialectCode = "NORTH",
-                    filePath = "audio/normal.mp3"
-                ),
-                AudioVariant(
-                    id = 102L,
-                    speakerId = "speaker_1",
-                    speed = AudioSpeed.SLOW,
-                    dialectCode = "NORTH",
-                    filePath = "audio/slow.mp3"
+    fun getLearningItemById_returnsLearningItemWithRelations() =
+        runBlocking {
+            // Arrange
+            val learningItem =
+                createLearningItemEntity(
+                    id = 1L,
+                    lessonId = 10L,
                 )
-            ),
-            result?.audioVariants
-        )
-    }
+
+            val examples =
+                listOf(
+                    createExampleEntity(
+                        learningItemId = 1L,
+                        sourceText = "Good morning",
+                        translation = "Доброе утро",
+                    ),
+                    createExampleEntity(
+                        learningItemId = 1L,
+                        sourceText = "Good evening",
+                        translation = "Добрый вечер",
+                    ),
+                )
+
+            val audioVariants =
+                listOf(
+                    createAudioVariantEntity(
+                        learningItemId = 1L,
+                        id = 101L,
+                        speed = "NORMAL",
+                    ),
+                    createAudioVariantEntity(
+                        learningItemId = 1L,
+                        id = 102L,
+                        speed = "SLOW",
+                    ),
+                )
+
+            val dao = database.learningItemDao()
+
+            dao.insertLearningItems(listOf(learningItem))
+            dao.insertExamples(examples)
+            dao.insertAudioVariants(audioVariants)
+
+            // Act
+            val result = dataSource.getLearningItemById(1L)
+
+            // Assert
+            assertEquals(1L, result?.id)
+            assertEquals(10L, result?.lessonId)
+
+            assertEquals(
+                listOf(
+                    Example("Good morning", "Доброе утро"),
+                    Example("Good evening", "Добрый вечер"),
+                ),
+                result?.examples,
+            )
+
+            assertEquals(
+                listOf(
+                    AudioVariant(
+                        id = 101L,
+                        speakerId = "speaker_1",
+                        speed = AudioSpeed.NORMAL,
+                        dialectCode = "NORTH",
+                        filePath = "audio/normal.mp3",
+                    ),
+                    AudioVariant(
+                        id = 102L,
+                        speakerId = "speaker_1",
+                        speed = AudioSpeed.SLOW,
+                        dialectCode = "NORTH",
+                        filePath = "audio/slow.mp3",
+                    ),
+                ),
+                result?.audioVariants,
+            )
+        }
 
     @Test
-    fun getLearningItemById_returnsNullWhenItemDoesNotExist() = runBlocking {
-        // Act
-        val result = dataSource.getLearningItemById(999L)
+    fun getLearningItemById_returnsNullWhenItemDoesNotExist() =
+        runBlocking {
+            // Act
+            val result = dataSource.getLearningItemById(999L)
 
-        // Assert
-        assertNull(result)
-    }
+            // Assert
+            assertNull(result)
+        }
 
     @Test
     fun getLearningItemsByLessonId_returnsOnlyItemsFromRequestedLesson() =
         runBlocking {
             // Arrange
-            val entities = listOf(
-                createLearningItemEntity(id = 1L, lessonId = 10L),
-                createLearningItemEntity(id = 2L, lessonId = 10L),
-                createLearningItemEntity(id = 3L, lessonId = 20L)
-            )
+            val entities =
+                listOf(
+                    createLearningItemEntity(id = 1L, lessonId = 10L),
+                    createLearningItemEntity(id = 2L, lessonId = 10L),
+                    createLearningItemEntity(id = 3L, lessonId = 20L),
+                )
 
             database.learningItemDao().insertLearningItems(entities)
 
@@ -161,7 +168,7 @@ class RoomLearningItemDataSourceTest {
 
     private fun createLearningItemEntity(
         id: Long,
-        lessonId: Long
+        lessonId: Long,
     ) = LearningItemEntity(
         id = id,
         lessonId = lessonId,
@@ -172,33 +179,34 @@ class RoomLearningItemDataSourceTest {
         grammarNotes = null,
         contentSourceName = "Test source",
         contentSourceReference = null,
-        status = "PUBLISHED"
+        status = "PUBLISHED",
     )
 
     private fun createExampleEntity(
         learningItemId: Long,
         sourceText: String,
-        translation: String
+        translation: String,
     ) = ExampleEntity(
         learningItemId = learningItemId,
         sourceText = sourceText,
-        translation = translation
+        translation = translation,
     )
 
     private fun createAudioVariantEntity(
         learningItemId: Long,
         id: Long,
-        speed: String
+        speed: String,
     ) = AudioVariantEntity(
         id = id,
         learningItemId = learningItemId,
         speakerId = "speaker_1",
         speed = speed,
         dialectCode = "NORTH",
-        filePath = if (speed == "NORMAL") {
-            "audio/normal.mp3"
-        } else {
-            "audio/slow.mp3"
-        }
+        filePath =
+            if (speed == "NORMAL") {
+                "audio/normal.mp3"
+            } else {
+                "audio/slow.mp3"
+            },
     )
 }
