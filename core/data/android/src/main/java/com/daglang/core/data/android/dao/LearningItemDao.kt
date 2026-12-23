@@ -28,7 +28,4 @@ interface LearningItemDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAudioVariants(audioVariants: List<AudioVariantEntity>)
-
-    @Query("SELECT COUNT(*) FROM learning_items")
-    suspend fun getLearningItemsCount(): Int
 }

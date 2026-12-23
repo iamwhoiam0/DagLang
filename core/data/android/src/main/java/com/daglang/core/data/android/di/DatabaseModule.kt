@@ -2,8 +2,10 @@ package com.daglang.core.data.android.di
 
 import android.content.Context
 import androidx.room.Room
+import com.daglang.core.data.android.dao.CourseContentDao
 import com.daglang.core.data.android.dao.LearningItemDao
 import com.daglang.core.data.android.database.DagLangDatabase
+import com.daglang.core.data.android.database.TestContentCallback
 import com.daglang.core.data.android.datasource.RoomLearningItemDataSource
 import com.daglang.core.data.datasource.LearningItemDataSource
 import dagger.Binds
@@ -35,9 +37,13 @@ abstract class DatabaseModule {
                     context,
                     DagLangDatabase::class.java,
                     "daglang_database",
-                ).build()
+                ).addCallback(TestContentCallback)
+                .build()
 
         @Provides
         fun provideLearningItemDao(database: DagLangDatabase): LearningItemDao = database.learningItemDao()
+
+        @Provides
+        fun provideCourseContentDao(database: DagLangDatabase): CourseContentDao = database.courseContentDao()
     }
 }

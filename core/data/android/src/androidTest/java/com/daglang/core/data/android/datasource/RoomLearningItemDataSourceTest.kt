@@ -38,6 +38,23 @@ class RoomLearningItemDataSourceTest {
             RoomLearningItemDataSource(
                 database.learningItemDao(),
             )
+
+        insertParentLessons()
+    }
+
+    private fun insertParentLessons() {
+        val db = database.openHelper.writableDatabase
+        db.execSQL("INSERT INTO languages (id, name, code, writingInfo) VALUES (1, 'Test', 'test', '')")
+        db.execSQL(
+            "INSERT INTO courses (id, languageId, name, description, displayOrder) VALUES (1, 1, 'Test', '', 0)",
+        )
+        db.execSQL("INSERT INTO units (id, courseId, name, description, displayOrder) VALUES (1, 1, 'Test', '', 0)")
+        listOf(10L, 20L).forEach { lessonId ->
+            db.execSQL(
+                "INSERT INTO lessons (id, unitId, name, displayOrder, estimatedDurationMinutes) " +
+                    "VALUES ($lessonId, 1, 'Test', 0, 5)",
+            )
+        }
     }
 
     @After
