@@ -2,14 +2,11 @@ package com.daglang.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,15 +15,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.daglang.core.model.learningitem.LearningItem
 import com.daglang.ui.components.ErrorContent
-import com.daglang.ui.state.LearningItemUiState
+import com.daglang.ui.state.LessonUiState
 
 @Composable
 fun LessonScreen(
-    uiState: LearningItemUiState,
+    uiState: LessonUiState,
     onBackClick: () -> Unit,
     onRetryClick: () -> Unit,
+    onOptionClick: (String) -> Unit,
+    onCheckClick: () -> Unit,
+    onContinueClick: () -> Unit,
 ) {
     Column(
         modifier =
@@ -40,93 +39,65 @@ fun LessonScreen(
             onClick = onBackClick,
             modifier = Modifier.align(Alignment.Start),
         ) {
-            Text("Назад")
+            Text("Выйти")
         }
 
+        val contentModifier = Modifier.fillMaxWidth().weight(1f)
+
         when (uiState) {
-            LearningItemUiState.Loading -> CircularProgressIndicator()
+            LessonUiState.Loading -> CircularProgressIndicator()
 
-            is LearningItemUiState.Success ->
-                if (uiState.items.isEmpty()) {
-                    EmptyLearningItems(modifier = Modifier.weight(1f))
-                } else {
-                    LearningItemsList(items = uiState.items, modifier = Modifier.weight(1f))
-                }
+            LessonUiState.Empty -> Text("В этом уроке пока мало материала для упражнений")
 
-            is LearningItemUiState.Error ->
+            is LessonUiState.Exercise ->
+                ChoiceExercise(
+                    state = uiState,
+                    onOptionClick = onOptionClick,
+                    onCheckClick = onCheckClick,
+                    onContinueClick = onContinueClick,
+                    modifier = contentModifier,
+                )
+
+            is LessonUiState.Finished ->
+                LessonResult(
+                    mistakeCount = uiState.mistakeCount,
+                    onDoneClick = onBackClick,
+                    modifier = contentModifier,
+                )
+
+            is LessonUiState.Error ->
                 ErrorContent(
                     message = uiState.message,
                     onRetryClick = onRetryClick,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = contentModifier,
                 )
         }
     }
 }
 
 @Composable
-private fun EmptyLearningItems(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = "Пока здесь нет учебных материалов",
-            style = MaterialTheme.typography.titleMedium,
-        )
-
-        Text(
-            text = "Учебные элементы появятся здесь после добавления.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun LearningItemsList(
-    items: List<LearningItem>,
+private fun LessonResult(
+    mistakeCount: Int,
+    onDoneClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        item {
-            Text(
-                text = "Учебные элементы: ${items.size}",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
+        Text(
+            text = "Урок пройден",
+            style = MaterialTheme.typography.headlineMedium,
+        )
 
-        items(
-            items = items,
-            key = { it.id },
-        ) { learningItem ->
-            LearningItemCard(learningItem)
-        }
-    }
-}
+        Text("Ошибок: $mistakeCount")
 
-@Composable
-private fun LearningItemCard(learningItem: LearningItem) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Button(
+            onClick = onDoneClick,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(
-                text = learningItem.sourceText,
-                style = MaterialTheme.typography.titleMedium,
-            )
-
-            Text(
-                text = learningItem.translation,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            Text("К курсу")
         }
     }
 }
