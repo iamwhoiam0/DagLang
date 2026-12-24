@@ -12,18 +12,19 @@ import javax.inject.Inject
  * @param dataSource источник учебных элементов.
  */
 
-class LearningItemRepositoryImpl @Inject constructor(
-    private val dataSource: LearningItemDataSource
-) : LearningItemRepository {
+class LearningItemRepositoryImpl
+    @Inject
+    constructor(
+        private val dataSource: LearningItemDataSource,
+    ) : LearningItemRepository {
+        override suspend fun getLearningItemById(itemId: Long): LearningItem? {
+            val item = dataSource.getLearningItemById(itemId)
 
-    override suspend fun getLearningItemById(itemId: Long): LearningItem? {
-        val item = dataSource.getLearningItemById(itemId)
+            return item?.takeIf { it.status == ContentStatus.PUBLISHED }
+        }
 
-        return item?.takeIf { it.status == ContentStatus.PUBLISHED }
+        override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> =
+            dataSource
+                .getLearningItemsByLessonId(lessonId)
+                .filter { it.status == ContentStatus.PUBLISHED }
     }
-
-    override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> {
-        return dataSource.getLearningItemsByLessonId(lessonId)
-            .filter { it.status == ContentStatus.PUBLISHED }
-    }
-}

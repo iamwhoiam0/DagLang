@@ -11,14 +11,12 @@ import com.daglang.core.model.learningitem.LearningItem
  * @param initialItems начальный список учебных элементов.
  */
 class InMemoryLearningItemDataSource(
-    private val initialItems: List<LearningItem> = emptyList()
+    private val initialItems: List<LearningItem> = emptyList(),
 ) : LearningItemDataSource {
+    override suspend fun getLearningItemById(itemId: Long): LearningItem? = initialItems.find { it.id == itemId }
 
-    override suspend fun getLearningItemById(itemId: Long): LearningItem? {
-        return initialItems.find { it.id == itemId }
-    }
-
-    override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> {
-        return initialItems.filter { it.lessonId == lessonId }
-    }
+    override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> =
+        initialItems.filter {
+            it.lessonId == lessonId
+        }
 }

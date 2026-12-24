@@ -6,7 +6,6 @@ import com.daglang.core.model.learningitem.LearningItem
  * Источник данных для получения учебных элементов.
  */
 interface LearningItemDataSource {
-
     /**
      * Получает учебный элемент по его идентификатору.
      *

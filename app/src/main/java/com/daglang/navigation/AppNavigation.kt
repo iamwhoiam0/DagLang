@@ -1,72 +1,52 @@
-
 package com.daglang.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.daglang.ui.screens.AboutScreen
 import com.daglang.ui.screens.HomeRoute
 import com.daglang.ui.screens.LessonRoute
 
-private data object Home
-
-private data object About
-
-private data class LessonKey(
-    val lessonId: Long,
-)
-
 @Composable
 fun AppNavigation() {
-    val backStack =
-        remember {
-            mutableStateListOf<Any>(Home)
+    val backStack = rememberNavBackStack(Home)
+    val navigateBack: () -> Unit = {
+        if (backStack.size > 1) {
+            backStack.removeLastOrNull()
         }
+    }
 
     NavDisplay(
         backStack = backStack,
-        onBack = {
-            if (backStack.size > 1) {
-                backStack.removeLastOrNull()
-            }
-        },
+        onBack = navigateBack,
+        entryDecorators =
+            listOf(
+                // Сохраняет UI-состояние экрана (например, позицию списка).
+                rememberSaveableStateHolderNavEntryDecorator(),
+                // Даёт каждому экрану в стеке свои ViewModel и очищает их после закрытия.
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
         entryProvider = { key ->
             when (key) {
                 Home ->
                     NavEntry(key) {
                         HomeRoute(
-                            onLessonClick = { lessonId ->
-                                backStack.add(LessonKey(lessonId))
-                            },
-                            onAboutClick = {
-                                backStack.add(About)
-                            },
+                            onLessonClick = { lessonId -> backStack.add(LessonKey(lessonId)) },
+                            onAboutClick = { backStack.add(About) },
                         )
                     }
 
                 About ->
                     NavEntry(key) {
-                        AboutScreen(
-                            onBackClick = {
-                                if (backStack.size > 1) {
-                                    backStack.removeLastOrNull()
-                                }
-                            },
-                        )
+                        AboutScreen(onBackClick = navigateBack)
                     }
 
                 is LessonKey ->
                     NavEntry(key) {
-                        LessonRoute(
-                            lessonId = key.lessonId,
-                            onBackClick = {
-                                if (backStack.size > 1) {
-                                    backStack.removeLastOrNull()
-                                }
-                            },
-                        )
+                        LessonRoute(lessonId = key.lessonId, onBackClick = navigateBack)
                     }
 
                 else -> error("Unknown navigation key: $key")

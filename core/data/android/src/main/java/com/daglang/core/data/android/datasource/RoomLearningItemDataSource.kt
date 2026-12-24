@@ -16,7 +16,8 @@ class RoomLearningItemDataSource
     constructor(
         private val learningItemDao: LearningItemDao,
     ) : LearningItemDataSource {
-        override suspend fun getLearningItemById(itemId: Long): LearningItem? = learningItemDao.getLearningItemById(itemId)?.toDomain()
+        override suspend fun getLearningItemById(itemId: Long): LearningItem? =
+            learningItemDao.getLearningItemById(itemId)?.toDomain()
 
         override suspend fun getLearningItemsByLessonId(lessonId: Long): List<LearningItem> =
             learningItemDao.getLearningItemsByLessonId(lessonId).map {
