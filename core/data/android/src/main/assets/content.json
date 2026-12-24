@@ -1,0 +1,106 @@
+{
+  "languages": [
+    {
+      "id": 1,
+      "name": "Test language",
+      "code": "test",
+      "writingInfo": "Latin",
+      "courses": [
+        {
+          "id": 1,
+          "name": "Test course",
+          "description": "Технические данные",
+          "units": [
+            {
+              "id": 1,
+              "name": "Test unit",
+              "description": "Технические данные",
+              "lessons": [
+                {
+                  "id": 1,
+                  "name": "Test lesson 1",
+                  "durationMinutes": 5,
+                  "items": [
+                    {
+                      "id": 1,
+                      "type": "WORD",
+                      "text": "apple",
+                      "translation": "яблоко",
+                      "status": "PUBLISHED",
+                      "example": {
+                        "text": "I eat an apple.",
+                        "translation": "Я ем яблоко."
+                      }
+                    },
+                    {
+                      "id": 2,
+                      "type": "WORD",
+                      "text": "book",
+                      "translation": "книга",
+                      "status": "PUBLISHED",
+                      "example": {
+                        "text": "This is my book.",
+                        "translation": "Это моя книга."
+                      }
+                    },
+                    {
+                      "id": 3,
+                      "type": "PHRASE",
+                      "text": "Good morning",
+                      "translation": "Доброе утро",
+                      "status": "PUBLISHED",
+                      "example": {
+                        "text": "Good morning, everyone!",
+                        "translation": "Доброе утро всем!"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": 2,
+                  "name": "Test lesson 2",
+                  "durationMinutes": 5,
+                  "items": [
+                    {
+                      "id": 4,
+                      "type": "WORD",
+                      "text": "water",
+                      "translation": "вода",
+                      "status": "PUBLISHED",
+                      "example": {
+                        "text": "I drink water.",
+                        "translation": "Я пью воду."
+                      }
+                    },
+                    {
+                      "id": 5,
+                      "type": "WORD",
+                      "text": "house",
+                      "translation": "дом",
+                      "status": "PUBLISHED",
+                      "example": {
+                        "text": "This is a big house.",
+                        "translation": "Это большой дом."
+                      }
+                    },
+                    {
+                      "id": 6,
+                      "type": "WORD",
+                      "text": "friend",
+                      "translation": "друг",
+                      "status": "PUBLISHED",
+                      "example": {
+                        "text": "He is my friend.",
+                        "translation": "Он мой друг."
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

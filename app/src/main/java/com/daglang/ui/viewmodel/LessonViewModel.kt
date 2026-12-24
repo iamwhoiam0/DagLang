@@ -8,7 +8,7 @@ import com.daglang.core.domain.usecase.learningitem.GetLearningItemsByLessonIdUs
 import com.daglang.core.domain.usecase.progress.CompleteLessonUseCase
 import com.daglang.core.model.exercise.ChoiceQuestion
 import com.daglang.core.model.exercise.ExerciseSession
-import com.daglang.core.model.exercise.NewWord
+import com.daglang.core.model.exercise.SentenceTask
 import com.daglang.ui.state.LessonUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -69,15 +69,33 @@ class LessonViewModel
             }
         }
 
+        fun pickWord(index: Int) {
+            val state = _uiState.value as? LessonUiState.Exercise ?: return
+
+            if (state.session.currentStep is SentenceTask && !state.isAnswered && index !in state.pickedWords) {
+                _uiState.value = state.copy(pickedWords = state.pickedWords + index)
+            }
+        }
+
+        fun removeWord(index: Int) {
+            val state = _uiState.value as? LessonUiState.Exercise ?: return
+
+            if (!state.isAnswered) {
+                _uiState.value = state.copy(pickedWords = state.pickedWords - index)
+            }
+        }
+
+        fun checkSentence() {
+            val state = _uiState.value as? LessonUiState.Exercise ?: return
+
+            if (state.canCheckSentence) {
+                _uiState.value = state.copy(isSentenceChecked = true)
+            }
+        }
+
         fun continueLesson() {
             val state = _uiState.value as? LessonUiState.Exercise ?: return
-            // null означает, что на задание ещё не ответили.
-            val isCorrect =
-                when (val step = state.session.currentStep) {
-                    is NewWord -> true
-                    is ChoiceQuestion -> state.selectedOption?.let { it == step.correctAnswer }
-                    null -> null
-                }
+            val isCorrect = state.isCorrect
 
             if (isCorrect != null) {
                 val session = state.session.next(isCorrect)

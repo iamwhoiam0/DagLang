@@ -11,12 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.daglang.core.model.exercise.ChoiceQuestion
 import com.daglang.core.model.exercise.NewWord
+import com.daglang.core.model.exercise.SentenceTask
 import com.daglang.ui.state.LessonUiState
 
 @Composable
 fun ExerciseStep(
     state: LessonUiState.Exercise,
     onOptionClick: (String) -> Unit,
+    onWordPick: (Int) -> Unit,
+    onWordRemove: (Int) -> Unit,
+    onCheckClick: () -> Unit,
     onContinueClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -43,10 +47,28 @@ fun ExerciseStep(
                     onOptionClick = onOptionClick,
                     modifier = contentModifier,
                 )
+
+            is SentenceTask ->
+                SentenceContent(
+                    task = step,
+                    pickedWords = state.pickedWords,
+                    isCorrect = state.isCorrect,
+                    onWordPick = onWordPick,
+                    onWordRemove = onWordRemove,
+                    modifier = contentModifier,
+                )
         }
 
-        // На задании кнопка появляется только после ответа.
-        if (step is NewWord || state.isAnswered) {
+        // Предложение проверяется кнопкой, в выборе перевода ответом служит нажатие на вариант.
+        if (step is SentenceTask && !state.isAnswered) {
+            Button(
+                onClick = onCheckClick,
+                enabled = state.canCheckSentence,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Проверить")
+            }
+        } else if (step is NewWord || state.isAnswered) {
             Button(
                 onClick = onContinueClick,
                 modifier = Modifier.fillMaxWidth(),

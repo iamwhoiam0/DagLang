@@ -2,12 +2,13 @@ package com.daglang.core.domain.usecase.exercise
 
 import com.daglang.core.model.exercise.LessonStep
 import com.daglang.core.model.exercise.NewWord
+import com.daglang.core.model.exercise.SentenceTask
 import com.daglang.core.model.learningitem.LearningItem
 import javax.inject.Inject
 import kotlin.random.Random
 
 /**
- * Составляет урок: сначала знакомство со всеми словами, затем задания в случайном порядке.
+ * Составляет урок: сначала знакомство со всеми словами, затем выбор перевода и в конце сборка предложений.
  */
 class CreateLessonStepsUseCase
     @Inject
@@ -28,6 +29,37 @@ class CreateLessonStepsUseCase
                     )
                 }
 
-            return newWords + createChoiceQuestions(items, random).shuffled(random)
+            val questions = createChoiceQuestions(items, random).shuffled(random)
+            val sentences = items.mapNotNull { createSentenceTask(it, random) }.shuffled(random)
+
+            return newWords + questions + sentences
+        }
+
+        private fun createSentenceTask(
+            item: LearningItem,
+            random: Random,
+        ): SentenceTask? {
+            val example = item.examples.firstOrNull()
+            val answer =
+                example
+                    ?.sourceText
+                    .orEmpty()
+                    .split(' ')
+                    .map { it.trim('.', ',', '!', '?', ';', ':') }
+                    .filter { it.isNotEmpty() }
+
+            // Из одного слова предложение не соберёшь.
+            if (example == null || answer.size < 2) return null
+
+            val shuffled = answer.shuffled(random)
+            // Банк слов не должен сразу показывать готовый ответ.
+            val words = if (shuffled == answer) answer.drop(1) + answer.first() else shuffled
+
+            return SentenceTask(
+                itemId = item.id,
+                prompt = example.translation,
+                words = words,
+                answer = answer,
+            )
         }
     }

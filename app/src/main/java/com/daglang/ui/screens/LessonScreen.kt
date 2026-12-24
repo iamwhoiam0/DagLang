@@ -24,6 +24,9 @@ fun LessonScreen(
     onBackClick: () -> Unit,
     onRetryClick: () -> Unit,
     onOptionClick: (String) -> Unit,
+    onWordPick: (Int) -> Unit,
+    onWordRemove: (Int) -> Unit,
+    onCheckClick: () -> Unit,
     onContinueClick: () -> Unit,
 ) {
     Column(
@@ -52,6 +55,9 @@ fun LessonScreen(
                 ExerciseStep(
                     state = uiState,
                     onOptionClick = onOptionClick,
+                    onWordPick = onWordPick,
+                    onWordRemove = onWordRemove,
+                    onCheckClick = onCheckClick,
                     onContinueClick = onContinueClick,
                     modifier = contentModifier,
                 )

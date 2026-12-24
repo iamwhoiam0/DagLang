@@ -5,8 +5,8 @@ import androidx.room.Room
 import com.daglang.core.data.android.dao.CourseContentDao
 import com.daglang.core.data.android.dao.LearningItemDao
 import com.daglang.core.data.android.dao.LessonProgressDao
+import com.daglang.core.data.android.database.ContentSeedCallback
 import com.daglang.core.data.android.database.DagLangDatabase
-import com.daglang.core.data.android.database.TestContentCallback
 import com.daglang.core.data.android.datasource.RoomCourseContentDataSource
 import com.daglang.core.data.android.datasource.RoomLearningItemDataSource
 import com.daglang.core.data.android.datasource.RoomLessonProgressDataSource
@@ -50,7 +50,7 @@ abstract class DatabaseModule {
                     context,
                     DagLangDatabase::class.java,
                     "daglang_database",
-                ).addCallback(TestContentCallback)
+                ).addCallback(ContentSeedCallback(context))
                 .build()
 
         @Provides

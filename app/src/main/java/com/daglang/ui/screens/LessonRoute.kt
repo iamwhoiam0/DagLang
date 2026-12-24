@@ -24,6 +24,9 @@ fun LessonRoute(
         onBackClick = onBackClick,
         onRetryClick = { viewModel.loadLesson(lessonId) },
         onOptionClick = viewModel::selectOption,
+        onWordPick = viewModel::pickWord,
+        onWordRemove = viewModel::removeWord,
+        onCheckClick = viewModel::checkSentence,
         onContinueClick = viewModel::continueLesson,
     )
 }
