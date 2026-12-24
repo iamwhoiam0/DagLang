@@ -1,6 +1,8 @@
 package com.daglang.core.data.android.di
 
+import com.daglang.core.data.repository.CourseContentRepositoryImpl
 import com.daglang.core.data.repository.LearningItemRepositoryImpl
+import com.daglang.core.domain.repository.CourseContentRepository
 import com.daglang.core.domain.repository.LearningItemRepository
 import dagger.Binds
 import dagger.Module
@@ -14,4 +16,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindLearningItemRepository(repository: LearningItemRepositoryImpl): LearningItemRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCourseContentRepository(repository: CourseContentRepositoryImpl): CourseContentRepository
 }

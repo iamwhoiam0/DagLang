@@ -1,4 +1,3 @@
-
 package com.daglang.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -18,59 +18,46 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.daglang.core.model.learningitem.LearningItem
-import com.daglang.ui.state.LearningItemUiState
+import com.daglang.core.model.CourseMap
+import com.daglang.core.model.Lesson
+import com.daglang.ui.components.ErrorContent
+import com.daglang.ui.state.CourseMapUiState
 
 @Composable
 fun HomeScreen(
-    uiState: LearningItemUiState,
+    uiState: CourseMapUiState,
+    onLessonClick: (Long) -> Unit,
     onAboutClick: () -> Unit,
     onRetryClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val contentModifier = Modifier.fillMaxWidth().weight(1f)
+
         when (uiState) {
-            LearningItemUiState.Loading -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.padding(16.dp),
+            CourseMapUiState.Loading -> CircularProgressIndicator()
+
+            CourseMapUiState.Empty -> Text("Пока нет доступных курсов", modifier = contentModifier)
+
+            is CourseMapUiState.Success ->
+                CourseMapContent(
+                    courseMap = uiState.courseMap,
+                    onLessonClick = onLessonClick,
+                    modifier = contentModifier,
                 )
-            }
 
-            is LearningItemUiState.Success -> {
-                if (uiState.items.isEmpty()) {
-                    EmptyLearningItems(
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    LearningItemsList(
-                        items = uiState.items,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-
-            is LearningItemUiState.Error -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = uiState.message,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-
-                    Button(onClick = onRetryClick) {
-                        Text("Повторить")
-                    }
-                }
-            }
+            is CourseMapUiState.Error ->
+                ErrorContent(
+                    message = uiState.message,
+                    onRetryClick = onRetryClick,
+                    modifier = contentModifier,
+                )
         }
 
         Button(
@@ -83,72 +70,59 @@ fun HomeScreen(
 }
 
 @Composable
-private fun EmptyLearningItems(
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = "Пока здесь нет учебных материалов",
-            style = MaterialTheme.typography.titleMedium,
-        )
-
-        Text(
-            text = "Учебные элементы появятся здесь после добавления.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun LearningItemsList(
-    items: List<LearningItem>,
+private fun CourseMapContent(
+    courseMap: CourseMap,
+    onLessonClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
         contentPadding = PaddingValues(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
             Text(
-                text = "Учебные элементы: ${items.size}",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 8.dp),
+                text = courseMap.course.name,
+                style = MaterialTheme.typography.headlineSmall,
             )
         }
 
-        items(
-            items = items,
-            key = { it.id },
-        ) { learningItem ->
-            LearningItemCard(learningItem)
+        courseMap.units.forEach { unitWithLessons ->
+            item(key = "unit-${unitWithLessons.unit.id}") {
+                Text(
+                    text = unitWithLessons.unit.name,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+
+            items(
+                items = unitWithLessons.lessons,
+                key = { "lesson-${it.id}" },
+            ) { lesson ->
+                LessonCard(lesson = lesson, onClick = { onLessonClick(lesson.id) })
+            }
         }
     }
 }
 
 @Composable
-private fun LearningItemCard(
-    learningItem: LearningItem,
+private fun LessonCard(
+    lesson: Lesson,
+    onClick: () -> Unit,
 ) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = learningItem.sourceText,
+                text = lesson.name,
                 style = MaterialTheme.typography.titleMedium,
             )
 
             Text(
-                text = learningItem.translation,
-                style = MaterialTheme.typography.bodyLarge,
+                text = "${lesson.estimatedDurationMinutes} мин",
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }

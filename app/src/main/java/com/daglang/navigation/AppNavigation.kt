@@ -8,16 +8,22 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.daglang.ui.screens.AboutScreen
 import com.daglang.ui.screens.HomeRoute
+import com.daglang.ui.screens.LessonRoute
 
 private data object Home
 
 private data object About
 
+private data class LessonKey(
+    val lessonId: Long,
+)
+
 @Composable
 fun AppNavigation() {
-    val backStack = remember {
-        mutableStateListOf<Any>(Home)
-    }
+    val backStack =
+        remember {
+            mutableStateListOf<Any>(Home)
+        }
 
     NavDisplay(
         backStack = backStack,
@@ -28,23 +34,40 @@ fun AppNavigation() {
         },
         entryProvider = { key ->
             when (key) {
-                Home -> NavEntry(key) {
-                    HomeRoute(
-                        onAboutClick = {
-                            backStack.add(About)
-                        },
-                    )
-                }
+                Home ->
+                    NavEntry(key) {
+                        HomeRoute(
+                            onLessonClick = { lessonId ->
+                                backStack.add(LessonKey(lessonId))
+                            },
+                            onAboutClick = {
+                                backStack.add(About)
+                            },
+                        )
+                    }
 
-                About -> NavEntry(key) {
-                    AboutScreen(
-                        onBackClick = {
-                            if (backStack.size > 1) {
-                                backStack.removeLastOrNull()
-                            }
-                        },
-                    )
-                }
+                About ->
+                    NavEntry(key) {
+                        AboutScreen(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeLastOrNull()
+                                }
+                            },
+                        )
+                    }
+
+                is LessonKey ->
+                    NavEntry(key) {
+                        LessonRoute(
+                            lessonId = key.lessonId,
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeLastOrNull()
+                                }
+                            },
+                        )
+                    }
 
                 else -> error("Unknown navigation key: $key")
             }

@@ -6,7 +6,9 @@ import com.daglang.core.data.android.dao.CourseContentDao
 import com.daglang.core.data.android.dao.LearningItemDao
 import com.daglang.core.data.android.database.DagLangDatabase
 import com.daglang.core.data.android.database.TestContentCallback
+import com.daglang.core.data.android.datasource.RoomCourseContentDataSource
 import com.daglang.core.data.android.datasource.RoomLearningItemDataSource
+import com.daglang.core.data.datasource.CourseContentDataSource
 import com.daglang.core.data.datasource.LearningItemDataSource
 import dagger.Binds
 import dagger.Module
@@ -25,6 +27,10 @@ abstract class DatabaseModule {
     @Binds
     @Singleton
     abstract fun bindLearningItemDataSource(dataSource: RoomLearningItemDataSource): LearningItemDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindCourseContentDataSource(dataSource: RoomCourseContentDataSource): CourseContentDataSource
 
     companion object {
         @Provides
