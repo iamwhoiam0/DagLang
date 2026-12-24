@@ -3,10 +3,12 @@ package com.daglang.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.daglang.core.domain.usecase.exercise.CreateChoiceQuestionsUseCase
+import com.daglang.core.domain.usecase.exercise.CreateLessonStepsUseCase
 import com.daglang.core.domain.usecase.learningitem.GetLearningItemsByLessonIdUseCase
 import com.daglang.core.domain.usecase.progress.CompleteLessonUseCase
+import com.daglang.core.model.exercise.ChoiceQuestion
 import com.daglang.core.model.exercise.ExerciseSession
+import com.daglang.core.model.exercise.NewWord
 import com.daglang.ui.state.LessonUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -22,7 +24,7 @@ class LessonViewModel
     @Inject
     constructor(
         private val getLearningItems: GetLearningItemsByLessonIdUseCase,
-        private val createQuestions: CreateChoiceQuestionsUseCase,
+        private val createSteps: CreateLessonStepsUseCase,
         private val completeLesson: CompleteLessonUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<LessonUiState>(LessonUiState.Loading)
@@ -44,12 +46,12 @@ class LessonViewModel
                     _uiState.value = LessonUiState.Loading
 
                     try {
-                        val questions = createQuestions(getLearningItems(lessonId))
+                        val steps = createSteps(getLearningItems(lessonId))
                         _uiState.value =
-                            if (questions.isEmpty()) {
+                            if (steps.isEmpty()) {
                                 LessonUiState.Empty
                             } else {
-                                LessonUiState.Exercise(ExerciseSession(questions))
+                                LessonUiState.Exercise(ExerciseSession(steps))
                             }
                     } catch (exception: CancellationException) {
                         throw exception
@@ -62,27 +64,25 @@ class LessonViewModel
         fun selectOption(option: String) {
             val state = _uiState.value as? LessonUiState.Exercise ?: return
 
-            if (!state.isChecked) {
+            if (state.session.currentStep is ChoiceQuestion && !state.isAnswered) {
                 _uiState.value = state.copy(selectedOption = option)
-            }
-        }
-
-        fun checkAnswer() {
-            val state = _uiState.value as? LessonUiState.Exercise ?: return
-
-            if (state.selectedOption != null) {
-                _uiState.value = state.copy(isChecked = true)
             }
         }
 
         fun continueLesson() {
             val state = _uiState.value as? LessonUiState.Exercise ?: return
-            val question = state.session.currentQuestion
+            // null означает, что на задание ещё не ответили.
+            val isCorrect =
+                when (val step = state.session.currentStep) {
+                    is NewWord -> true
+                    is ChoiceQuestion -> state.selectedOption?.let { it == step.correctAnswer }
+                    null -> null
+                }
 
-            if (state.isChecked && question != null) {
-                val session = state.session.next(isCorrect = state.selectedOption == question.correctAnswer)
+            if (isCorrect != null) {
+                val session = state.session.next(isCorrect)
 
-                if (session.currentQuestion == null) {
+                if (session.currentStep == null) {
                     finishLesson(session.mistakeCount)
                 } else {
                     _uiState.value = LessonUiState.Exercise(session)

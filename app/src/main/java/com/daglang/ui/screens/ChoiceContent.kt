@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -18,48 +16,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.daglang.core.model.exercise.ChoiceQuestion
-import com.daglang.ui.state.LessonUiState
 
 @Composable
-fun ChoiceExercise(
-    state: LessonUiState.Exercise,
-    onOptionClick: (String) -> Unit,
-    onCheckClick: () -> Unit,
-    onContinueClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val question = state.session.currentQuestion ?: return
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        LinearProgressIndicator(
-            progress = { state.session.completedCount.toFloat() / state.session.totalCount },
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        QuestionContent(
-            question = question,
-            state = state,
-            onOptionClick = onOptionClick,
-            modifier = Modifier.weight(1f),
-        )
-
-        Button(
-            onClick = if (state.isChecked) onContinueClick else onCheckClick,
-            enabled = state.selectedOption != null,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(if (state.isChecked) "Дальше" else "Проверить")
-        }
-    }
-}
-
-@Composable
-private fun QuestionContent(
+fun ChoiceContent(
     question: ChoiceQuestion,
-    state: LessonUiState.Exercise,
+    selectedOption: String?,
     onOptionClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,11 +36,11 @@ private fun QuestionContent(
         )
 
         question.options.forEach { option ->
-            val isSelected = option == state.selectedOption
+            val isSelected = option == selectedOption
             // Верно и неверно отмечаются не только цветом, но и знаком.
             val mark =
                 when {
-                    !state.isChecked -> ""
+                    selectedOption == null -> ""
                     option == question.correctAnswer -> "✓ "
                     isSelected -> "✗ "
                     else -> ""
@@ -92,8 +53,8 @@ private fun QuestionContent(
             )
         }
 
-        if (state.isChecked) {
-            val isCorrect = state.selectedOption == question.correctAnswer
+        if (selectedOption != null) {
+            val isCorrect = selectedOption == question.correctAnswer
             Text(if (isCorrect) "Верно!" else "Правильный ответ: ${question.correctAnswer}. Повторим чуть позже.")
         }
     }

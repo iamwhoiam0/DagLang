@@ -13,7 +13,7 @@ class ExerciseSessionTest {
     fun correctAnswer_movesToNextQuestion() {
         val result = session.next(isCorrect = true)
 
-        assertEquals(second, result.currentQuestion)
+        assertEquals(second, result.currentStep)
         assertEquals(1, result.completedCount)
         assertEquals(0, result.mistakeCount)
     }
@@ -31,7 +31,7 @@ class ExerciseSessionTest {
     fun allCorrect_finishesSession() {
         val result = session.next(isCorrect = true).next(isCorrect = true)
 
-        assertNull(result.currentQuestion)
+        assertNull(result.currentStep)
         assertEquals(2, result.completedCount)
     }
 

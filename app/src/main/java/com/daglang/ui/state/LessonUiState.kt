@@ -10,8 +10,10 @@ sealed interface LessonUiState {
     data class Exercise(
         val session: ExerciseSession,
         val selectedOption: String? = null,
-        val isChecked: Boolean = false,
-    ) : LessonUiState
+    ) : LessonUiState {
+        /** Выбранный вариант сразу считается ответом. */
+        val isAnswered: Boolean get() = selectedOption != null
+    }
 
     data class Finished(
         val mistakeCount: Int,

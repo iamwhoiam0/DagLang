@@ -24,7 +24,6 @@ fun LessonScreen(
     onBackClick: () -> Unit,
     onRetryClick: () -> Unit,
     onOptionClick: (String) -> Unit,
-    onCheckClick: () -> Unit,
     onContinueClick: () -> Unit,
 ) {
     Column(
@@ -50,10 +49,9 @@ fun LessonScreen(
             LessonUiState.Empty -> Text("В этом уроке пока мало материала для упражнений")
 
             is LessonUiState.Exercise ->
-                ChoiceExercise(
+                ExerciseStep(
                     state = uiState,
                     onOptionClick = onOptionClick,
-                    onCheckClick = onCheckClick,
                     onContinueClick = onContinueClick,
                     modifier = contentModifier,
                 )
