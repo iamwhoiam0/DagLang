@@ -48,6 +48,7 @@ fun HomeScreen(
             is CourseMapUiState.Success ->
                 CourseMapContent(
                     courseMap = uiState.courseMap,
+                    completedLessonIds = uiState.completedLessonIds,
                     onLessonClick = onLessonClick,
                     modifier = contentModifier,
                 )
@@ -72,6 +73,7 @@ fun HomeScreen(
 @Composable
 private fun CourseMapContent(
     courseMap: CourseMap,
+    completedLessonIds: Set<Long>,
     onLessonClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -99,7 +101,11 @@ private fun CourseMapContent(
                 items = unitWithLessons.lessons,
                 key = { "lesson-${it.id}" },
             ) { lesson ->
-                LessonCard(lesson = lesson, onClick = { onLessonClick(lesson.id) })
+                LessonCard(
+                    lesson = lesson,
+                    isCompleted = lesson.id in completedLessonIds,
+                    onClick = { onLessonClick(lesson.id) },
+                )
             }
         }
     }
@@ -108,6 +114,7 @@ private fun CourseMapContent(
 @Composable
 private fun LessonCard(
     lesson: Lesson,
+    isCompleted: Boolean,
     onClick: () -> Unit,
 ) {
     Card(
@@ -124,6 +131,14 @@ private fun LessonCard(
                 text = "${lesson.estimatedDurationMinutes} мин",
                 style = MaterialTheme.typography.bodyMedium,
             )
+
+            if (isCompleted) {
+                Text(
+                    text = "✓ Пройден",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

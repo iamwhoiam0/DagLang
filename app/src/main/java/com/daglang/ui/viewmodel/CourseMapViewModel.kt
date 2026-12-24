@@ -3,6 +3,7 @@ package com.daglang.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daglang.core.domain.usecase.course.GetDefaultCourseMapUseCase
+import com.daglang.core.domain.usecase.progress.GetCompletedLessonIdsUseCase
 import com.daglang.ui.state.CourseMapUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +18,7 @@ class CourseMapViewModel
     @Inject
     constructor(
         private val getDefaultCourseMap: GetDefaultCourseMapUseCase,
+        private val getCompletedLessonIds: GetCompletedLessonIdsUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<CourseMapUiState>(CourseMapUiState.Loading)
         val uiState: StateFlow<CourseMapUiState> = _uiState.asStateFlow()
@@ -24,12 +26,19 @@ class CourseMapViewModel
         @Suppress("TooGenericExceptionCaught")
         fun loadCourseMap() {
             viewModelScope.launch {
-                _uiState.value = CourseMapUiState.Loading
+                // При возврате на экран карта остаётся видимой, пока обновляется прогресс.
+                if (_uiState.value !is CourseMapUiState.Success) {
+                    _uiState.value = CourseMapUiState.Loading
+                }
 
                 try {
                     val courseMap = getDefaultCourseMap()
                     _uiState.value =
-                        if (courseMap == null) CourseMapUiState.Empty else CourseMapUiState.Success(courseMap)
+                        if (courseMap == null) {
+                            CourseMapUiState.Empty
+                        } else {
+                            CourseMapUiState.Success(courseMap, getCompletedLessonIds())
+                        }
                 } catch (exception: CancellationException) {
                     throw exception
                 } catch (exception: Exception) {

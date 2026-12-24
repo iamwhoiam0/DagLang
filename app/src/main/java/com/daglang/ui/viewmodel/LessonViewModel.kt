@@ -1,9 +1,11 @@
 package com.daglang.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daglang.core.domain.usecase.exercise.CreateChoiceQuestionsUseCase
 import com.daglang.core.domain.usecase.learningitem.GetLearningItemsByLessonIdUseCase
+import com.daglang.core.domain.usecase.progress.CompleteLessonUseCase
 import com.daglang.core.model.exercise.ExerciseSession
 import com.daglang.ui.state.LessonUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,11 +23,14 @@ class LessonViewModel
     constructor(
         private val getLearningItems: GetLearningItemsByLessonIdUseCase,
         private val createQuestions: CreateChoiceQuestionsUseCase,
+        private val completeLesson: CompleteLessonUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<LessonUiState>(LessonUiState.Loading)
         val uiState: StateFlow<LessonUiState> = _uiState.asStateFlow()
 
         private var loadingJob: Job? = null
+        private var savingJob: Job? = null
+        private var currentLessonId = 0L
 
         /** Повторный вызов (например, после поворота экрана) не сбрасывает начатый урок. */
         @Suppress("TooGenericExceptionCaught")
@@ -33,6 +38,7 @@ class LessonViewModel
             val isStarted = _uiState.value !is LessonUiState.Loading && _uiState.value !is LessonUiState.Error
             if (isStarted || loadingJob?.isActive == true) return
 
+            currentLessonId = lessonId
             loadingJob =
                 viewModelScope.launch {
                     _uiState.value = LessonUiState.Loading
@@ -76,12 +82,33 @@ class LessonViewModel
             if (state.isChecked && question != null) {
                 val session = state.session.next(isCorrect = state.selectedOption == question.correctAnswer)
 
-                _uiState.value =
-                    if (session.currentQuestion == null) {
-                        LessonUiState.Finished(session.mistakeCount)
-                    } else {
-                        LessonUiState.Exercise(session)
-                    }
+                if (session.currentQuestion == null) {
+                    finishLesson(session.mistakeCount)
+                } else {
+                    _uiState.value = LessonUiState.Exercise(session)
+                }
             }
+        }
+
+        /** Итог показывается после записи прогресса, чтобы карта курса сразу увидела отметку. */
+        @Suppress("TooGenericExceptionCaught")
+        private fun finishLesson(mistakeCount: Int) {
+            if (savingJob?.isActive == true) return
+
+            savingJob =
+                viewModelScope.launch {
+                    val isSaved =
+                        try {
+                            completeLesson(currentLessonId)
+                            true
+                        } catch (exception: CancellationException) {
+                            throw exception
+                        } catch (exception: Exception) {
+                            Log.e("LessonViewModel", "Failed to save lesson progress", exception)
+                            false
+                        }
+
+                    _uiState.value = LessonUiState.Finished(mistakeCount, isSaved)
+                }
         }
     }

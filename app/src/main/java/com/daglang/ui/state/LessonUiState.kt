@@ -15,6 +15,7 @@ sealed interface LessonUiState {
 
     data class Finished(
         val mistakeCount: Int,
+        val isProgressSaved: Boolean,
     ) : LessonUiState
 
     data class Error(

@@ -61,6 +61,7 @@ fun LessonScreen(
             is LessonUiState.Finished ->
                 LessonResult(
                     mistakeCount = uiState.mistakeCount,
+                    isProgressSaved = uiState.isProgressSaved,
                     onDoneClick = onBackClick,
                     modifier = contentModifier,
                 )
@@ -78,6 +79,7 @@ fun LessonScreen(
 @Composable
 private fun LessonResult(
     mistakeCount: Int,
+    isProgressSaved: Boolean,
     onDoneClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,6 +94,13 @@ private fun LessonResult(
         )
 
         Text("Ошибок: $mistakeCount")
+
+        if (!isProgressSaved) {
+            Text(
+                text = "Не удалось сохранить прогресс",
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
 
         Button(
             onClick = onDoneClick,
