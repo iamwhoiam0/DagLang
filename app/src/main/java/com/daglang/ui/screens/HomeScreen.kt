@@ -1,23 +1,33 @@
 package com.daglang.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.daglang.core.model.CourseMap
 import com.daglang.core.model.Lesson
@@ -38,48 +48,62 @@ fun HomeScreen(
             Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        val contentModifier = Modifier.fillMaxWidth().weight(1f)
+        HomeHeader()
 
         if (uiState is CourseMapUiState.Success) {
             StudyStatsHeader(stats = uiState.stats)
         }
 
+        val contentModifier = Modifier.fillMaxWidth().weight(1f)
+
         when (uiState) {
-            CourseMapUiState.Loading -> CircularProgressIndicator()
+            CourseMapUiState.Loading -> {
+                Box(
+                    modifier = contentModifier,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
 
-            CourseMapUiState.Empty -> Text("Пока нет доступных курсов", modifier = contentModifier)
+            CourseMapUiState.Empty -> {
+                EmptyCourseContent(modifier = contentModifier)
+            }
 
-            is CourseMapUiState.Success ->
+            is CourseMapUiState.Success -> {
                 CourseMapContent(
                     courseMap = uiState.courseMap,
                     completedLessonIds = uiState.completedLessonIds,
                     onLessonClick = onLessonClick,
                     modifier = contentModifier,
                 )
+            }
 
-            is CourseMapUiState.Error ->
+            is CourseMapUiState.Error -> {
                 ErrorContent(
                     message = uiState.message,
                     onRetryClick = onRetryClick,
                     modifier = contentModifier,
                 )
+            }
         }
 
         if (uiState is CourseMapUiState.Success && uiState.reviewCount > 0) {
             OutlinedButton(
                 onClick = onReviewClick,
                 modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(vertical = 14.dp),
             ) {
-                Text("Повторить ошибки (${uiState.reviewCount})")
+                Text("Повторить ошибки · ${uiState.reviewCount}")
             }
         }
 
-        Button(
+        TextButton(
             onClick = onAboutClick,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
             Text("О приложении")
         }
@@ -87,16 +111,98 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StudyStatsHeader(stats: StudyStats) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun HomeHeader() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Серия: ${stats.streakDays} дн. · ${stats.totalXp} XP",
-            style = MaterialTheme.typography.titleMedium,
+            text = "DAG LANG",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
         )
-
         Text(
-            text = "Всего дней занятий: ${stats.totalDays}",
-            style = MaterialTheme.typography.bodySmall,
+            text = "Ваш путь к языку",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
+            text = "Небольшой шаг сегодня — большая уверенность завтра.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun EmptyCourseContent(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "Ваше обучение скоро начнётся",
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            text = "Когда курс будет доступен, он появится здесь.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun StudyStatsHeader(stats: StudyStats) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondary,
+        ),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StatsValue(
+                value = "${stats.streakDays}",
+                label = "ДНЕЙ ПОДРЯД",
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            StatsValue(
+                value = "${stats.totalXp} XP",
+                label = "ОПЫТ",
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            StatsValue(
+                value = "${stats.totalDays}",
+                label = "ДНЕЙ УЧЁБЫ",
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatsValue(
+    value: String,
+    label: String,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSecondary,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.75f),
         )
     }
 }
@@ -110,21 +216,33 @@ private fun CourseMapContent(
 ) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text(
-                text = courseMap.course.name,
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "ПРОГРАММА ОБУЧЕНИЯ",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = courseMap.course.name,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            }
         }
 
         courseMap.units.forEach { unitWithLessons ->
             item(key = "unit-${unitWithLessons.unit.id}") {
                 Text(
                     text = unitWithLessons.unit.name,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
                 )
             }
 
@@ -151,23 +269,69 @@ private fun LessonCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isCompleted) {
+                MaterialTheme.colorScheme.surfaceVariant
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = lesson.name,
-                style = MaterialTheme.typography.titleMedium,
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier.size(42.dp),
+                shape = CircleShape,
+                color = if (isCompleted) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                },
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (isCompleted) "✓" else "→",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (isCompleted) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        },
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
 
-            Text(
-                text = "${lesson.estimatedDurationMinutes} мин",
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = lesson.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "${lesson.estimatedDurationMinutes} мин",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             if (isCompleted) {
                 Text(
-                    text = "✓ Пройден",
-                    style = MaterialTheme.typography.labelLarge,
+                    text = "Пройден",
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
