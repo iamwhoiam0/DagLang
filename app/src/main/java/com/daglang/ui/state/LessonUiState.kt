@@ -39,7 +39,8 @@ sealed interface LessonUiState {
 
     data class Finished(
         val mistakeCount: Int,
-        val isProgressSaved: Boolean,
+        /** null, если прогресс не удалось сохранить. */
+        val earnedXp: Int?,
         val isReview: Boolean,
     ) : LessonUiState
 

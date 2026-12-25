@@ -5,10 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daglang.core.domain.usecase.exercise.CreateLessonStepsUseCase
 import com.daglang.core.domain.usecase.learningitem.GetLearningItemsByLessonIdUseCase
-import com.daglang.core.domain.usecase.progress.CompleteLessonUseCase
+import com.daglang.core.domain.usecase.progress.FinishSessionUseCase
 import com.daglang.core.domain.usecase.review.AddToReviewUseCase
 import com.daglang.core.domain.usecase.review.GetReviewStepsUseCase
-import com.daglang.core.domain.usecase.review.RemoveFromReviewUseCase
 import com.daglang.core.model.exercise.ChoiceQuestion
 import com.daglang.core.model.exercise.ExerciseSession
 import com.daglang.core.model.exercise.SentenceTask
@@ -28,10 +27,9 @@ class LessonViewModel
     constructor(
         private val getLearningItems: GetLearningItemsByLessonIdUseCase,
         private val createSteps: CreateLessonStepsUseCase,
-        private val completeLesson: CompleteLessonUseCase,
         private val getReviewSteps: GetReviewStepsUseCase,
         private val addToReview: AddToReviewUseCase,
-        private val removeFromReview: RemoveFromReviewUseCase,
+        private val finishSession: FinishSessionUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<LessonUiState>(LessonUiState.Loading)
         val uiState: StateFlow<LessonUiState> = _uiState.asStateFlow()
@@ -139,37 +137,26 @@ class LessonViewModel
             }
         }
 
-        /** Итог показывается после записи прогресса, чтобы карта курса сразу увидела отметку. */
+        /** Итог показывается после записи прогресса, чтобы карта курса сразу увидела изменения. */
         @Suppress("TooGenericExceptionCaught")
         private fun finishLesson(mistakeCount: Int) {
             if (savingJob?.isActive == true) return
 
             savingJob =
                 viewModelScope.launch {
-                    val isSaved =
+                    val earnedXp =
                         try {
-                            saveResult()
-                            true
+                            // Слова без ошибок на повторении считаются выученными.
+                            finishSession(currentLessonId, reviewedIds - mistakenIds)
                         } catch (exception: CancellationException) {
                             throw exception
                         } catch (exception: Exception) {
                             Log.e("LessonViewModel", "Failed to save progress", exception)
-                            false
+                            null
                         }
 
                     _uiState.value =
-                        LessonUiState.Finished(mistakeCount, isSaved, isReview = currentLessonId == null)
+                        LessonUiState.Finished(mistakeCount, earnedXp, isReview = currentLessonId == null)
                 }
-        }
-
-        private suspend fun saveResult() {
-            val lessonId = currentLessonId
-
-            if (lessonId == null) {
-                // Слова без ошибок на этом повторении выучены и уходят из списка.
-                removeFromReview(reviewedIds - mistakenIds)
-            } else {
-                completeLesson(lessonId)
-            }
         }
     }

@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.daglang.core.model.CourseMap
 import com.daglang.core.model.Lesson
+import com.daglang.core.model.progress.StudyStats
 import com.daglang.ui.components.ErrorContent
 import com.daglang.ui.state.CourseMapUiState
 
@@ -41,6 +42,10 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val contentModifier = Modifier.fillMaxWidth().weight(1f)
+
+        if (uiState is CourseMapUiState.Success) {
+            StudyStatsHeader(stats = uiState.stats)
+        }
 
         when (uiState) {
             CourseMapUiState.Loading -> CircularProgressIndicator()
@@ -78,6 +83,21 @@ fun HomeScreen(
         ) {
             Text("О приложении")
         }
+    }
+}
+
+@Composable
+private fun StudyStatsHeader(stats: StudyStats) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "Серия: ${stats.streakDays} дн. · ${stats.totalXp} XP",
+            style = MaterialTheme.typography.titleMedium,
+        )
+
+        Text(
+            text = "Всего дней занятий: ${stats.totalDays}",
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
