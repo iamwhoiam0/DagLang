@@ -14,8 +14,9 @@ class CreateChoiceQuestionsUseCase
         operator fun invoke(
             items: List<LearningItem>,
             random: Random = Random.Default,
+            pool: List<LearningItem> = items,
         ): List<ChoiceQuestion> {
-            val translations = items.map { it.translation }.distinct()
+            val translations = pool.map { it.translation }.distinct()
 
             // Если в уроке только один перевод, выбирать не из чего.
             if (translations.size < 2) return emptyList()

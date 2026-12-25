@@ -49,7 +49,7 @@ fun LessonScreen(
         when (uiState) {
             LessonUiState.Loading -> CircularProgressIndicator()
 
-            LessonUiState.Empty -> Text("В этом уроке пока мало материала для упражнений")
+            LessonUiState.Empty -> Text("Пока нет заданий")
 
             is LessonUiState.Exercise ->
                 ExerciseStep(
@@ -66,6 +66,7 @@ fun LessonScreen(
                 LessonResult(
                     mistakeCount = uiState.mistakeCount,
                     isProgressSaved = uiState.isProgressSaved,
+                    isReview = uiState.isReview,
                     onDoneClick = onBackClick,
                     modifier = contentModifier,
                 )
@@ -84,6 +85,7 @@ fun LessonScreen(
 private fun LessonResult(
     mistakeCount: Int,
     isProgressSaved: Boolean,
+    isReview: Boolean,
     onDoneClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -93,7 +95,7 @@ private fun LessonResult(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(
-            text = "Урок пройден",
+            text = if (isReview) "Повторение завершено" else "Урок пройден",
             style = MaterialTheme.typography.headlineMedium,
         )
 

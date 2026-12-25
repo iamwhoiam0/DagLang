@@ -9,7 +9,7 @@ import com.daglang.ui.viewmodel.LessonViewModel
 
 @Composable
 fun LessonRoute(
-    lessonId: Long,
+    lessonId: Long?,
     onBackClick: () -> Unit,
     viewModel: LessonViewModel = hiltViewModel(),
 ) {

@@ -5,14 +5,17 @@ import androidx.room.Room
 import com.daglang.core.data.android.dao.CourseContentDao
 import com.daglang.core.data.android.dao.LearningItemDao
 import com.daglang.core.data.android.dao.LessonProgressDao
+import com.daglang.core.data.android.dao.ReviewDao
 import com.daglang.core.data.android.database.ContentSyncCallback
 import com.daglang.core.data.android.database.DagLangDatabase
 import com.daglang.core.data.android.datasource.RoomCourseContentDataSource
 import com.daglang.core.data.android.datasource.RoomLearningItemDataSource
 import com.daglang.core.data.android.datasource.RoomLessonProgressDataSource
+import com.daglang.core.data.android.datasource.RoomReviewDataSource
 import com.daglang.core.data.datasource.CourseContentDataSource
 import com.daglang.core.data.datasource.LearningItemDataSource
 import com.daglang.core.data.datasource.LessonProgressDataSource
+import com.daglang.core.data.datasource.ReviewDataSource
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -39,6 +42,10 @@ abstract class DatabaseModule {
     @Singleton
     abstract fun bindLessonProgressDataSource(dataSource: RoomLessonProgressDataSource): LessonProgressDataSource
 
+    @Binds
+    @Singleton
+    abstract fun bindReviewDataSource(dataSource: RoomReviewDataSource): ReviewDataSource
+
     companion object {
         @Provides
         @Singleton
@@ -61,5 +68,8 @@ abstract class DatabaseModule {
 
         @Provides
         fun provideLessonProgressDao(database: DagLangDatabase): LessonProgressDao = database.lessonProgressDao()
+
+        @Provides
+        fun provideReviewDao(database: DagLangDatabase): ReviewDao = database.reviewDao()
     }
 }

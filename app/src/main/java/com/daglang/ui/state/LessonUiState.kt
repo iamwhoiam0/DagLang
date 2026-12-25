@@ -40,6 +40,7 @@ sealed interface LessonUiState {
     data class Finished(
         val mistakeCount: Int,
         val isProgressSaved: Boolean,
+        val isReview: Boolean,
     ) : LessonUiState
 
     data class Error(

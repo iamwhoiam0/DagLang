@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import com.daglang.ui.state.CourseMapUiState
 fun HomeScreen(
     uiState: CourseMapUiState,
     onLessonClick: (Long) -> Unit,
+    onReviewClick: () -> Unit,
     onAboutClick: () -> Unit,
     onRetryClick: () -> Unit,
 ) {
@@ -59,6 +61,15 @@ fun HomeScreen(
                     onRetryClick = onRetryClick,
                     modifier = contentModifier,
                 )
+        }
+
+        if (uiState is CourseMapUiState.Success && uiState.reviewCount > 0) {
+            OutlinedButton(
+                onClick = onReviewClick,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Повторить ошибки (${uiState.reviewCount})")
+            }
         }
 
         Button(

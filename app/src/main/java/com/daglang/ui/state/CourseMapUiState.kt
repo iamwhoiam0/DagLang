@@ -10,6 +10,7 @@ sealed interface CourseMapUiState {
     data class Success(
         val courseMap: CourseMap,
         val completedLessonIds: Set<Long>,
+        val reviewCount: Int,
     ) : CourseMapUiState
 
     data class Error(

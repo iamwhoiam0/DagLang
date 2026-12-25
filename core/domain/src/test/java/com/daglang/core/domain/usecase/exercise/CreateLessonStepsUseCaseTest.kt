@@ -1,5 +1,7 @@
 package com.daglang.core.domain.usecase.exercise
 
+import com.daglang.core.model.exercise.ChoiceQuestion
+import com.daglang.core.model.exercise.NewWord
 import com.daglang.core.model.exercise.SentenceTask
 import com.daglang.core.model.learningitem.ContentSource
 import com.daglang.core.model.learningitem.ContentStatus
@@ -31,22 +33,32 @@ class CreateLessonStepsUseCaseTest {
         assertTrue(task.isCorrect(picked))
     }
 
-    private fun sentenceTask(sentence: String): SentenceTask {
-        val item =
-            LearningItem(
-                id = 1,
-                lessonId = 1,
-                type = ItemType.WORD,
-                sourceText = "word",
-                translation = "слово",
-                examples = listOf(Example(sentence, "перевод")),
-                grammarInfo = null,
-                audioVariants = emptyList(),
-                contentSource = ContentSource("test", null),
-                status = ContentStatus.PUBLISHED,
-                reviewRecords = emptyList(),
-            )
+    @Test
+    fun reviewSteps_haveNoNewWordsAndUsePoolForOptions() {
+        val word = item("I see it.")
+        val other = word.copy(id = 2, translation = "другое")
 
-        return useCase(listOf(item), Random(0)).filterIsInstance<SentenceTask>().single()
+        val steps = useCase(listOf(word), Random(0), pool = listOf(word, other), withNewWords = false)
+
+        assertTrue(steps.none { it is NewWord })
+        assertEquals(2, steps.filterIsInstance<ChoiceQuestion>().single().options.size)
     }
+
+    private fun sentenceTask(sentence: String): SentenceTask =
+        useCase(listOf(item(sentence)), Random(0)).filterIsInstance<SentenceTask>().single()
+
+    private fun item(sentence: String) =
+        LearningItem(
+            id = 1,
+            lessonId = 1,
+            type = ItemType.WORD,
+            sourceText = "word",
+            translation = "слово",
+            examples = listOf(Example(sentence, "перевод")),
+            grammarInfo = null,
+            audioVariants = emptyList(),
+            contentSource = ContentSource("test", null),
+            status = ContentStatus.PUBLISHED,
+            reviewRecords = emptyList(),
+        )
 }

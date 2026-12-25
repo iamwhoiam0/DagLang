@@ -35,6 +35,7 @@ fun AppNavigation() {
                     NavEntry(key) {
                         HomeRoute(
                             onLessonClick = { lessonId -> backStack.add(LessonKey(lessonId)) },
+                            onReviewClick = { backStack.add(Review) },
                             onAboutClick = { backStack.add(About) },
                         )
                     }
@@ -47,6 +48,11 @@ fun AppNavigation() {
                 is LessonKey ->
                     NavEntry(key) {
                         LessonRoute(lessonId = key.lessonId, onBackClick = navigateBack)
+                    }
+
+                Review ->
+                    NavEntry(key) {
+                        LessonRoute(lessonId = null, onBackClick = navigateBack)
                     }
 
                 else -> error("Unknown navigation key: $key")

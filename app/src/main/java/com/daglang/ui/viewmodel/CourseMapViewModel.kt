@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daglang.core.domain.usecase.course.GetDefaultCourseMapUseCase
 import com.daglang.core.domain.usecase.progress.GetCompletedLessonIdsUseCase
+import com.daglang.core.domain.usecase.review.GetReviewItemIdsUseCase
 import com.daglang.ui.state.CourseMapUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ class CourseMapViewModel
     constructor(
         private val getDefaultCourseMap: GetDefaultCourseMapUseCase,
         private val getCompletedLessonIds: GetCompletedLessonIdsUseCase,
+        private val getReviewItemIds: GetReviewItemIdsUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<CourseMapUiState>(CourseMapUiState.Loading)
         val uiState: StateFlow<CourseMapUiState> = _uiState.asStateFlow()
@@ -37,7 +39,11 @@ class CourseMapViewModel
                         if (courseMap == null) {
                             CourseMapUiState.Empty
                         } else {
-                            CourseMapUiState.Success(courseMap, getCompletedLessonIds())
+                            CourseMapUiState.Success(
+                                courseMap = courseMap,
+                                completedLessonIds = getCompletedLessonIds(),
+                                reviewCount = getReviewItemIds().size,
+                            )
                         }
                 } catch (exception: CancellationException) {
                     throw exception

@@ -10,6 +10,7 @@ import com.daglang.ui.viewmodel.CourseMapViewModel
 @Composable
 fun HomeRoute(
     onLessonClick: (Long) -> Unit,
+    onReviewClick: () -> Unit,
     onAboutClick: () -> Unit,
     viewModel: CourseMapViewModel = hiltViewModel(),
 ) {
@@ -22,6 +23,7 @@ fun HomeRoute(
     HomeScreen(
         uiState = uiState,
         onLessonClick = onLessonClick,
+        onReviewClick = onReviewClick,
         onAboutClick = onAboutClick,
         onRetryClick = viewModel::loadCourseMap,
     )

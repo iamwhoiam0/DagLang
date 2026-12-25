@@ -12,6 +12,9 @@ data object Home : NavKey
 data object About : NavKey
 
 @Serializable
+data object Review : NavKey
+
+@Serializable
 data class LessonKey(
     val lessonId: Long,
 ) : NavKey

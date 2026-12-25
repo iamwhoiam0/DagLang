@@ -18,6 +18,8 @@ class CreateLessonStepsUseCase
         operator fun invoke(
             items: List<LearningItem>,
             random: Random = Random.Default,
+            pool: List<LearningItem> = items,
+            withNewWords: Boolean = true,
         ): List<LessonStep> {
             val newWords =
                 items.map { item ->
@@ -29,10 +31,10 @@ class CreateLessonStepsUseCase
                     )
                 }
 
-            val questions = createChoiceQuestions(items, random).shuffled(random)
+            val questions = createChoiceQuestions(items, random, pool).shuffled(random)
             val sentences = items.mapNotNull { createSentenceTask(it, random) }.shuffled(random)
 
-            return newWords + questions + sentences
+            return if (withNewWords) newWords + questions + sentences else questions + sentences
         }
 
         private fun createSentenceTask(

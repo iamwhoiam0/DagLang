@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.daglang.core.domain.usecase.exercise.CreateLessonStepsUseCase
 import com.daglang.core.domain.usecase.learningitem.GetLearningItemsByLessonIdUseCase
 import com.daglang.core.domain.usecase.progress.CompleteLessonUseCase
+import com.daglang.core.domain.usecase.review.AddToReviewUseCase
+import com.daglang.core.domain.usecase.review.GetReviewStepsUseCase
+import com.daglang.core.domain.usecase.review.RemoveFromReviewUseCase
 import com.daglang.core.model.exercise.ChoiceQuestion
 import com.daglang.core.model.exercise.ExerciseSession
 import com.daglang.core.model.exercise.SentenceTask
@@ -26,17 +29,23 @@ class LessonViewModel
         private val getLearningItems: GetLearningItemsByLessonIdUseCase,
         private val createSteps: CreateLessonStepsUseCase,
         private val completeLesson: CompleteLessonUseCase,
+        private val getReviewSteps: GetReviewStepsUseCase,
+        private val addToReview: AddToReviewUseCase,
+        private val removeFromReview: RemoveFromReviewUseCase,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<LessonUiState>(LessonUiState.Loading)
         val uiState: StateFlow<LessonUiState> = _uiState.asStateFlow()
 
         private var loadingJob: Job? = null
         private var savingJob: Job? = null
-        private var currentLessonId = 0L
+        /** null означает режим повторения ошибок. */
+        private var currentLessonId: Long? = null
+        private val reviewedIds = mutableSetOf<Long>()
+        private val mistakenIds = mutableSetOf<Long>()
 
         /** Повторный вызов (например, после поворота экрана) не сбрасывает начатый урок. */
         @Suppress("TooGenericExceptionCaught")
-        fun loadLesson(lessonId: Long) {
+        fun loadLesson(lessonId: Long?) {
             val isStarted = _uiState.value !is LessonUiState.Loading && _uiState.value !is LessonUiState.Error
             if (isStarted || loadingJob?.isActive == true) return
 
@@ -46,7 +55,11 @@ class LessonViewModel
                     _uiState.value = LessonUiState.Loading
 
                     try {
-                        val steps = createSteps(getLearningItems(lessonId))
+                        val steps =
+                            if (lessonId == null) getReviewSteps() else createSteps(getLearningItems(lessonId))
+                        reviewedIds.clear()
+                        mistakenIds.clear()
+                        reviewedIds.addAll(steps.map { it.itemId })
                         _uiState.value =
                             if (steps.isEmpty()) {
                                 LessonUiState.Empty
@@ -98,12 +111,30 @@ class LessonViewModel
             val isCorrect = state.isCorrect
 
             if (isCorrect != null) {
+                if (!isCorrect) {
+                    state.session.currentStep?.let { rememberMistake(it.itemId) }
+                }
                 val session = state.session.next(isCorrect)
 
                 if (session.currentStep == null) {
                     finishLesson(session.mistakeCount)
                 } else {
                     _uiState.value = LessonUiState.Exercise(session)
+                }
+            }
+        }
+
+        /** Ошибка сохраняется сразу, чтобы не потеряться при выходе из урока. */
+        @Suppress("TooGenericExceptionCaught")
+        private fun rememberMistake(itemId: Long) {
+            mistakenIds.add(itemId)
+            viewModelScope.launch {
+                try {
+                    addToReview(itemId)
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (exception: Exception) {
+                    Log.e("LessonViewModel", "Failed to save mistake", exception)
                 }
             }
         }
@@ -117,16 +148,28 @@ class LessonViewModel
                 viewModelScope.launch {
                     val isSaved =
                         try {
-                            completeLesson(currentLessonId)
+                            saveResult()
                             true
                         } catch (exception: CancellationException) {
                             throw exception
                         } catch (exception: Exception) {
-                            Log.e("LessonViewModel", "Failed to save lesson progress", exception)
+                            Log.e("LessonViewModel", "Failed to save progress", exception)
                             false
                         }
 
-                    _uiState.value = LessonUiState.Finished(mistakeCount, isSaved)
+                    _uiState.value =
+                        LessonUiState.Finished(mistakeCount, isSaved, isReview = currentLessonId == null)
                 }
+        }
+
+        private suspend fun saveResult() {
+            val lessonId = currentLessonId
+
+            if (lessonId == null) {
+                // Слова без ошибок на этом повторении выучены и уходят из списка.
+                removeFromReview(reviewedIds - mistakenIds)
+            } else {
+                completeLesson(lessonId)
+            }
         }
     }
