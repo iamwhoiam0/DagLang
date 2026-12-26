@@ -41,7 +41,13 @@ class CreateLessonStepsUseCaseTest {
         val steps = useCase(listOf(word), Random(0), pool = listOf(word, other), withNewWords = false)
 
         assertTrue(steps.none { it is NewWord })
-        assertEquals(2, steps.filterIsInstance<ChoiceQuestion>().single().options.size)
+        assertEquals(
+            2,
+            steps
+                .filterIsInstance<ChoiceQuestion>()
+                .single()
+                .options.size,
+        )
     }
 
     private fun sentenceTask(sentence: String): SentenceTask =

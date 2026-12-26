@@ -17,7 +17,11 @@ internal class ContentSyncCallback(
     private val context: Context,
 ) : RoomDatabase.Callback() {
     override fun onOpen(db: SupportSQLiteDatabase) {
-        val text = context.assets.open(CONTENT_FILE).bufferedReader().use { it.readText() }
+        val text =
+            context.assets
+                .open(CONTENT_FILE)
+                .bufferedReader()
+                .use { it.readText() }
         val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         val isUpToDate = preferences.getInt(KEY_CONTENT_HASH, 0) == text.hashCode()
 

@@ -5,11 +5,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
-internal enum class MainDestination {
-    LEARN,
-    REVIEW,
-}
-
 @Composable
 internal fun MainNavigationBar(
     selectedDestination: MainDestination,

@@ -1,12 +1,15 @@
 package com.daglang.navigation
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -18,26 +21,16 @@ import com.daglang.ui.screens.LessonRoute
 fun AppNavigation() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
-    val selectedDestination = when (currentKey) {
-        Review -> MainDestination.REVIEW
-        Home -> MainDestination.LEARN
-        else -> null
-    }
+    val selectedDestination =
+        when (currentKey) {
+            Review -> MainDestination.REVIEW
+            Home -> MainDestination.LEARN
+            else -> null
+        }
 
     val navigateBack: () -> Unit = {
         if (backStack.size > 1) {
             backStack.removeLastOrNull()
-        }
-    }
-
-    val navigateToDestination: (MainDestination) -> Unit = { destination ->
-        val key = when (destination) {
-            MainDestination.LEARN -> Home
-            MainDestination.REVIEW -> Review
-        }
-        if (backStack.lastOrNull() != key) {
-            backStack.clear()
-            backStack.add(key)
         }
     }
 
@@ -47,13 +40,13 @@ fun AppNavigation() {
             if (selectedDestination != null) {
                 MainNavigationBar(
                     selectedDestination = selectedDestination,
-                    onDestinationSelected = navigateToDestination,
+                    onDestinationSelected = backStack::openDestination,
                 )
             }
         },
     ) { innerPadding ->
         NavDisplay(
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
             backStack = backStack,
             onBack = navigateBack,
             entryDecorators =
@@ -68,9 +61,9 @@ fun AppNavigation() {
                     Home ->
                         NavEntry(key) {
                             HomeRoute(
-                                onLessonClick = { lessonId -> backStack.add(LessonKey(lessonId)) },
-                                onReviewClick = { backStack.add(Review) },
-                                onAboutClick = { backStack.add(About) },
+                                onLessonClick = { lessonId -> backStack.pushSingle(LessonKey(lessonId)) },
+                                onReviewClick = { backStack.pushSingle(Review) },
+                                onAboutClick = { backStack.pushSingle(About) },
                             )
                         }
 
@@ -93,5 +86,20 @@ fun AppNavigation() {
                 }
             },
         )
+    }
+}
+
+/** Защита от двойного нажатия: один и тот же экран не добавляется дважды подряд. */
+private fun NavBackStack<NavKey>.pushSingle(key: NavKey) {
+    if (lastOrNull() != key) {
+        add(key)
+    }
+}
+
+/** Home всегда остаётся в основании стека, чтобы «Назад» из любой вкладки вело на него. */
+private fun NavBackStack<NavKey>.openDestination(destination: MainDestination) {
+    when (destination) {
+        MainDestination.LEARN -> while (size > 1) removeLastOrNull()
+        MainDestination.REVIEW -> pushSingle(Review)
     }
 }

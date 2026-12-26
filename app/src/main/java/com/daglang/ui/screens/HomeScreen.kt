@@ -14,8 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.daglang.core.model.CourseMap
 import com.daglang.core.model.Lesson
 import com.daglang.core.model.progress.StudyStats
 import com.daglang.ui.components.ErrorContent
@@ -43,70 +43,53 @@ fun HomeScreen(
     onAboutClick: () -> Unit,
     onRetryClick: () -> Unit,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        HomeHeader()
+    val screenModifier =
+        Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(horizontal = 20.dp)
 
-        if (uiState is CourseMapUiState.Success) {
-            StudyStatsHeader(stats = uiState.stats)
-        }
-
-        val contentModifier = Modifier.fillMaxWidth().weight(1f)
-
-        when (uiState) {
-            CourseMapUiState.Loading -> {
-                Box(
-                    modifier = contentModifier,
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            CourseMapUiState.Empty -> {
-                EmptyCourseContent(modifier = contentModifier)
-            }
-
-            is CourseMapUiState.Success -> {
-                CourseMapContent(
-                    courseMap = uiState.courseMap,
-                    completedLessonIds = uiState.completedLessonIds,
-                    onLessonClick = onLessonClick,
-                    modifier = contentModifier,
-                )
-            }
-
-            is CourseMapUiState.Error -> {
-                ErrorContent(
-                    message = uiState.message,
-                    onRetryClick = onRetryClick,
-                    modifier = contentModifier,
-                )
-            }
-        }
-
-        if (uiState is CourseMapUiState.Success && uiState.reviewCount > 0) {
-            OutlinedButton(
-                onClick = onReviewClick,
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(vertical = 14.dp),
-            ) {
-                Text("Повторить ошибки · ${uiState.reviewCount}")
-            }
-        }
-
-        TextButton(
-            onClick = onAboutClick,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+    if (uiState is CourseMapUiState.Success) {
+        CourseMapContent(
+            state = uiState,
+            onLessonClick = onLessonClick,
+            onReviewClick = onReviewClick,
+            onAboutClick = onAboutClick,
+            modifier = screenModifier,
+        )
+    } else {
+        Column(
+            modifier = screenModifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("О приложении")
+            HomeHeader()
+            HomePlaceholder(uiState = uiState, onRetryClick = onRetryClick)
+            TextButton(onClick = onAboutClick) {
+                Text("О приложении")
+            }
         }
+    }
+}
+
+@Composable
+private fun HomePlaceholder(
+    uiState: CourseMapUiState,
+    onRetryClick: () -> Unit,
+) {
+    when (uiState) {
+        CourseMapUiState.Loading -> CircularProgressIndicator()
+
+        CourseMapUiState.Empty -> EmptyCourseContent(modifier = Modifier.fillMaxWidth())
+
+        is CourseMapUiState.Error ->
+            ErrorContent(
+                message = uiState.message,
+                onRetryClick = onRetryClick,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+        is CourseMapUiState.Success -> Unit
     }
 }
 
@@ -155,15 +138,17 @@ private fun EmptyCourseContent(modifier: Modifier = Modifier) {
 private fun StudyStatsHeader(stats: StudyStats) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondary,
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondary,
+            ),
         shape = MaterialTheme.shapes.large,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -209,16 +194,23 @@ private fun StatsValue(
 
 @Composable
 private fun CourseMapContent(
-    courseMap: CourseMap,
-    completedLessonIds: Set<Long>,
+    state: CourseMapUiState.Success,
     onLessonClick: (Long) -> Unit,
+    onReviewClick: () -> Unit,
+    onAboutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val courseMap = state.courseMap
+
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
+        contentPadding = PaddingValues(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item { HomeHeader() }
+
+        item { StudyStatsHeader(stats = state.stats) }
+
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -252,10 +244,41 @@ private fun CourseMapContent(
             ) { lesson ->
                 LessonCard(
                     lesson = lesson,
-                    isCompleted = lesson.id in completedLessonIds,
+                    isCompleted = lesson.id in state.completedLessonIds,
                     onClick = { onLessonClick(lesson.id) },
                 )
             }
+        }
+
+        item {
+            HomeActions(
+                reviewCount = state.reviewCount,
+                onReviewClick = onReviewClick,
+                onAboutClick = onAboutClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeActions(
+    reviewCount: Int,
+    onReviewClick: () -> Unit,
+    onAboutClick: () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (reviewCount > 0) {
+            OutlinedButton(
+                onClick = onReviewClick,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(vertical = 14.dp),
+            ) {
+                Text("Повторить ошибки · $reviewCount")
+            }
+        }
+
+        TextButton(onClick = onAboutClick) {
+            Text("О приложении")
         }
     }
 }
@@ -270,48 +293,54 @@ private fun LessonCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isCompleted) {
-                MaterialTheme.colorScheme.surfaceVariant
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor =
+                    if (isCompleted) {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+            ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
                 modifier = Modifier.size(42.dp),
                 shape = CircleShape,
-                color = if (isCompleted) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer
-                },
+                color =
+                    if (isCompleted) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    },
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = if (isCompleted) "✓" else "→",
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (isCompleted) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        },
+                        color =
+                            if (isCompleted) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            },
                         fontWeight = FontWeight.Bold,
                     )
                 }
             }
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 14.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(

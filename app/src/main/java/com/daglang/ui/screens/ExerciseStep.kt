@@ -28,9 +28,10 @@ fun ExerciseStep(
     modifier: Modifier = Modifier,
 ) {
     val step = state.session.currentStep ?: return
-    val progress = (
-        state.session.completedCount.toFloat() / state.session.totalCount.coerceAtLeast(1)
-    ).coerceIn(0f, 1f)
+    val progress =
+        (
+            state.session.completedCount.toFloat() / state.session.totalCount.coerceAtLeast(1)
+        ).coerceIn(0f, 1f)
 
     Column(
         modifier = modifier,

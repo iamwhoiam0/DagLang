@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Фон окна совпадает с темой, чтобы при запуске не мелькал белый экран. -->
+    <style name="Theme.DagLang" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#171D2B</item>
+    </style>
+</resources>

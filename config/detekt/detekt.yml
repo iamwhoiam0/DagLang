@@ -124,6 +124,8 @@ complexity:
   LongMethod:
     active: true
     threshold: 60
+    # Разметка Compose длинная по природе, сложность проверяется отдельным правилом.
+    ignoreAnnotated: ['Composable']
   LongParameterList:
     active: true
     functionThreshold: 6

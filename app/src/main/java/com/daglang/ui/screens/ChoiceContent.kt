@@ -15,10 +15,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.daglang.core.model.exercise.ChoiceQuestion
+import com.daglang.ui.theme.successColor
+
+private const val SUCCESS_BACKGROUND_ALPHA = 0.14f
+
+private enum class OptionState { NEUTRAL, CORRECT, WRONG }
 
 @Composable
 fun ChoiceContent(
@@ -28,7 +34,6 @@ fun ChoiceContent(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val isAnswered = selectedOption != null
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -48,100 +53,104 @@ fun ChoiceContent(
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             question.options.forEach { option ->
-                val isSelected = option == selectedOption
-                val isCorrectAnswer = option == question.correctAnswer
-                val isCorrectSelection = isSelected && isCorrectAnswer
-                val isWrongSelection = isSelected && !isCorrectAnswer
-
-                val marker = when {
-                    isCorrectSelection || (isAnswered && isCorrectAnswer) -> "✓"
-                    isWrongSelection -> "✕"
-                    else -> null
-                }
-                val markerColor = when {
-                    isCorrectSelection || (isAnswered && isCorrectAnswer) -> colors.primary
-                    isWrongSelection -> colors.error
-                    else -> colors.onSurfaceVariant
-                }
-                val containerColor = when {
-                    isCorrectSelection -> colors.primaryContainer
-                    isWrongSelection -> colors.errorContainer
-                    isAnswered && isCorrectAnswer -> colors.primaryContainer.copy(alpha = 0.55f)
-                    else -> colors.surface
-                }
-                val borderColor = when {
-                    isCorrectSelection -> colors.primary
-                    isWrongSelection -> colors.error
-                    isAnswered && isCorrectAnswer -> colors.primary
-                    else -> colors.outlineVariant
-                }
-
                 AnswerOption(
                     text = option,
-                    marker = marker,
-                    markerColor = markerColor,
-                    containerColor = containerColor,
-                    borderColor = borderColor,
-                    enabled = !isAnswered,
-                    isSelected = isSelected,
+                    state = optionState(question, option, selectedOption),
+                    isSelected = option == selectedOption,
+                    enabled = selectedOption == null,
                     onClick = { onOptionClick(option) },
                 )
             }
         }
 
-        if (selectedOption != null) {
-            val isCorrect = selectedOption == question.correctAnswer
-            Text(
-                text = if (isCorrect) {
-                    "✓ Верно! Отличная работа."
-                } else {
-                    "✕ Правильный ответ: ${question.correctAnswer}. Повторим чуть позже."
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (isCorrect) colors.primary else colors.error,
-            )
-        }
+        selectedOption?.let { AnswerFeedback(question = question, selectedOption = it) }
     }
+}
+
+private fun optionState(
+    question: ChoiceQuestion,
+    option: String,
+    selectedOption: String?,
+): OptionState =
+    when {
+        selectedOption == null -> OptionState.NEUTRAL
+        option == question.correctAnswer -> OptionState.CORRECT
+        option == selectedOption -> OptionState.WRONG
+        else -> OptionState.NEUTRAL
+    }
+
+@Composable
+private fun AnswerFeedback(
+    question: ChoiceQuestion,
+    selectedOption: String,
+) {
+    val isCorrect = selectedOption == question.correctAnswer
+
+    Text(
+        text =
+            if (isCorrect) {
+                "✓ Верно! Отличная работа."
+            } else {
+                "✕ Правильный ответ: ${question.correctAnswer}. Повторим чуть позже."
+            },
+        style = MaterialTheme.typography.bodyLarge,
+        color = if (isCorrect) MaterialTheme.successColor else MaterialTheme.colorScheme.error,
+    )
 }
 
 @Composable
 private fun AnswerOption(
     text: String,
-    marker: String?,
-    markerColor: androidx.compose.ui.graphics.Color,
-    containerColor: androidx.compose.ui.graphics.Color,
-    borderColor: androidx.compose.ui.graphics.Color,
-    enabled: Boolean,
+    state: OptionState,
     isSelected: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val success = MaterialTheme.successColor
+    val (marker, accent, container) =
+        when (state) {
+            OptionState.NEUTRAL -> Triple("", colors.outlineVariant, colors.surface)
+            OptionState.CORRECT -> Triple("✓", success, success.copy(alpha = SUCCESS_BACKGROUND_ALPHA))
+            OptionState.WRONG -> Triple("✕", colors.error, colors.errorContainer)
+        }
+
     Card(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(1.dp, borderColor),
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { selected = isSelected },
-    ) {
-        Row(
-            modifier = Modifier
+        // Без disabledContainerColor подсветка пропадала бы после ответа.
+        colors = CardDefaults.cardColors(containerColor = container, disabledContainerColor = container),
+        border = BorderStroke(1.dp, accent),
+        modifier =
+            Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = marker.orEmpty(),
-                style = MaterialTheme.typography.titleLarge,
-                color = markerColor,
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
+                .semantics { selected = isSelected },
+    ) {
+        OptionLabel(marker = marker, markerColor = accent, text = text)
+    }
+}
+
+@Composable
+private fun OptionLabel(
+    marker: String,
+    markerColor: Color,
+    text: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = marker,
+            style = MaterialTheme.typography.titleLarge,
+            color = markerColor,
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }

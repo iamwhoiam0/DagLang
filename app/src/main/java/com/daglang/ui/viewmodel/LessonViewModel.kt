@@ -36,6 +36,7 @@ class LessonViewModel
 
         private var loadingJob: Job? = null
         private var savingJob: Job? = null
+
         /** null означает режим повторения ошибок. */
         private var currentLessonId: Long? = null
         private val reviewedIds = mutableSetOf<Long>()

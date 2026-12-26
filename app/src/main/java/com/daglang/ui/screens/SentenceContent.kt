@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.daglang.core.model.exercise.SentenceTask
+import com.daglang.ui.theme.successColor
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -73,7 +74,10 @@ fun SentenceContent(
 
         if (isCorrect != null) {
             val correctSentence = task.answer.joinToString(" ")
-            Text(if (isCorrect) "✓ Верно!" else "✗ Правильно: $correctSentence. Повторим чуть позже.")
+            Text(
+                text = if (isCorrect) "✓ Верно!" else "✗ Правильно: $correctSentence. Повторим чуть позже.",
+                color = if (isCorrect) MaterialTheme.successColor else MaterialTheme.colorScheme.error,
+            )
         }
     }
 }

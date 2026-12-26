@@ -22,11 +22,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AboutScreen(onBackClick: () -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -42,7 +43,9 @@ fun AboutScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "Dag Lang помогает изучать языки народов Кавказа небольшими шагами — внимательно, последовательно и в удобном темпе.",
+                text =
+                    "Dag Lang помогает изучать языки народов Кавказа небольшими шагами — " +
+                        "внимательно, последовательно и в удобном темпе.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

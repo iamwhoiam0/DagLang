@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.DagLang" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Фон окна совпадает с темой, чтобы при запуске не мелькал белый экран. -->
+    <style name="Theme.DagLang" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F5F1EA</item>
+    </style>
 </resources>
