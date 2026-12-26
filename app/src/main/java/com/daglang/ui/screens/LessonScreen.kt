@@ -1,14 +1,11 @@
 package com.daglang.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,14 +31,14 @@ fun LessonScreen(
             Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .padding(16.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TextButton(
             onClick = onBackClick,
             modifier = Modifier.align(Alignment.Start),
         ) {
-            Text("Выйти")
+            Text("✕ Выйти")
         }
 
         val contentModifier = Modifier.fillMaxWidth().weight(1f)
@@ -77,44 +74,6 @@ fun LessonScreen(
                     onRetryClick = onRetryClick,
                     modifier = contentModifier,
                 )
-        }
-    }
-}
-
-@Composable
-private fun LessonResult(
-    mistakeCount: Int,
-    earnedXp: Int?,
-    isReview: Boolean,
-    onDoneClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-    ) {
-        Text(
-            text = if (isReview) "Повторение завершено" else "Урок пройден",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-
-        Text("Ошибок: $mistakeCount")
-
-        if (earnedXp == null) {
-            Text(
-                text = "Не удалось сохранить прогресс",
-                color = MaterialTheme.colorScheme.error,
-            )
-        } else {
-            Text("+$earnedXp XP")
-        }
-
-        Button(
-            onClick = onDoneClick,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("К курсу")
         }
     }
 }

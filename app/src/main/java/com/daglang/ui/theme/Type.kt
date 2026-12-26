@@ -2,13 +2,19 @@ package com.daglang.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.daglang.R
 
-// Keep the platform font fallback: the final typeface must be validated
-// against the complete Lak writing system before a bundled font is selected.
-private val DagLangFont = FontFamily.Default
+// PT Sans содержит кириллицу языков народов России, включая палочку «Ӏ».
+// Начертаний два: Medium отображается как Regular, SemiBold — как Bold.
+private val DagLangFont =
+    FontFamily(
+        Font(R.font.pt_sans_regular, FontWeight.Normal),
+        Font(R.font.pt_sans_bold, FontWeight.Bold),
+    )
 
 val Typography =
     Typography(
